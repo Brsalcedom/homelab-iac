@@ -41,7 +41,11 @@ services:
   portainer:
     image: portainer/portainer-ce:2.45.6
     restart: unless-stopped
-    # No published port: NPM proxies portainer-core.home.cervant.net to https://portainer:9443.
+    # No published port: NPM proxies portainer.home.cervant.net to https://portainer:9443.
+    # Manages this host through the socket and the other LXC hosts through
+    # their agents (added in the UI as <ip>:9001); AGENT_SECRET must match theirs.
+    environment:
+      AGENT_SECRET: ${PORTAINER_AGENT_SECRET:?PORTAINER_AGENT_SECRET is required}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data

@@ -32,7 +32,7 @@ The homelab is described declaratively in this repository and built in layers. E
 
 **Apps.** ArgoCD takes over from there. The root app-of-apps watches `kubernetes/applications/argocd`, so adding an app is a pull request.
 
-Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Nginx Proxy Manager, cloudflared, Dozzle), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`.
+Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Nginx Proxy Manager, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`.
 
 ## Why split OpenTofu and ArgoCD
 

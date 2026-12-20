@@ -22,8 +22,7 @@ cnames:
     - pdf
     - nas
     - dozzle
-    - portainer-core
-    - portainer-apps
+    - portainer
   hyperion-01: # Cilium Gateway
     - argocd
     - docs

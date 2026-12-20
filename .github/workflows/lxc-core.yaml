@@ -32,5 +32,6 @@ jobs:
       runtime_path: /opt/core
       env_secrets: |
         0c320936-194d-4bf9-a536-b5260143cf82 > TUNNEL_TOKEN
+        4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
     secrets:
       BW_TOKEN: ${{ secrets.BW_TOKEN }}

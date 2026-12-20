@@ -30,5 +30,7 @@ jobs:
       lxc_name: lxc-apps
       stack: lxc-apps
       runtime_path: /opt/apps
+      env_secrets: |
+        4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
     secrets:
       BW_TOKEN: ${{ secrets.BW_TOKEN }}

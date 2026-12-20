@@ -1,5 +1,20 @@
 # Changelog
 
+## [7.5.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.4.0...v7.5.0) (2026-12-20)
+
+
+### Features
+
+* **deps:** update dependency astro to v7.5.2 ([#194](https://github.com/Brsalcedom/homelab-iac/issues/194)) ([4d36799](https://github.com/Brsalcedom/homelab-iac/commit/4d36799c25db5dfbfcd35f54884588aa1e146793))
+* **deps:** update terraform cloudflare to v5.30.0 ([#192](https://github.com/Brsalcedom/homelab-iac/issues/192)) ([12099f8](https://github.com/Brsalcedom/homelab-iac/commit/12099f8226531b0b954da1166a813cd413c10c60))
+* **deps:** update terraform github.com/brsalcedom/tf-modules to v1.4.0 ([#201](https://github.com/Brsalcedom/homelab-iac/issues/201)) ([bcbbe17](https://github.com/Brsalcedom/homelab-iac/commit/bcbbe17c7eee99ebbd9228f683ec3707daf864be))
+* **deps:** update terraform proxmox to v0.127.0 ([#206](https://github.com/Brsalcedom/homelab-iac/issues/206)) ([11ad08b](https://github.com/Brsalcedom/homelab-iac/commit/11ad08b843afedea8f47472e638a8d8e5dc1847a))
+* **helm:** update chart alloy to v1.17.0 ([#203](https://github.com/Brsalcedom/homelab-iac/issues/203)) ([129a9d6](https://github.com/Brsalcedom/homelab-iac/commit/129a9d62b17a10628f2de565237b2ff4476be9d8))
+* **helm:** update chart infisical-standalone to v1.12.19 ([#205](https://github.com/Brsalcedom/homelab-iac/issues/205)) ([2e03ff8](https://github.com/Brsalcedom/homelab-iac/commit/2e03ff8e7f8b530794ccf289198ed82a18ff23f0))
+* **helm:** update chart kyverno to v3.10.0 ([#193](https://github.com/Brsalcedom/homelab-iac/issues/193)) ([c958b9d](https://github.com/Brsalcedom/homelab-iac/commit/c958b9d50a7ca706cfb6aaf191de2d770062c34d))
+* **helm:** update chart prometheus-blackbox-exporter to v11.26.2 ([#204](https://github.com/Brsalcedom/homelab-iac/issues/204)) ([bebb30e](https://github.com/Brsalcedom/homelab-iac/commit/bebb30ea336e80b85970812a2ee58167ab681f6f))
+* **lxc-apps:** replace linkstack with littlelink-server ([#218](https://github.com/Brsalcedom/homelab-iac/issues/218)) ([6e9518c](https://github.com/Brsalcedom/homelab-iac/commit/6e9518c883fb924da96dc5ef6dbc646c1a54d4f2))
+
 ## [7.4.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.3.0...v7.4.0) (2026-12-20)
 
 

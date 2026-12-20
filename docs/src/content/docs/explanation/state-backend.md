@@ -42,6 +42,10 @@ Credentials come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, set to an
 
 The bucket is created by the `cloudflare/` configuration. That configuration can't store its state in the bucket it creates, so it keeps local state.
 
+## Encryption
+
+OpenTofu doesn't encrypt the state: it relies on the bucket being private and on R2's encryption at rest. Plans are different. CI passes them between jobs as artifacts, which anyone signed in to GitHub can download from a public repository, so CI encrypts them with OpenTofu's plan encryption (see [CI workflows](/reference/ci-workflows/)).
+
 ## Locking
 
 The backend has no locking configured. Concurrent applies against the same key are avoided by running applies through CI, one workflow per configuration.

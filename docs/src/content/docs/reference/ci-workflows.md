@@ -22,6 +22,8 @@ Jobs that reach the LAN run on the [self-hosted runner](/how-to/setup-github-run
 
 The `Tofu ::` workflows have two jobs: **Plan** uploads `tfplan` as an artifact and **Apply** applies it. Every apply job waits for the `tofu-infra` environment.
 
+The repository is public, so anyone signed in to GitHub can download the `tfplan` artifact while it exists (1 day). A plan holds the whole prior state and every variable value, so it is encrypted with OpenTofu's plan encryption: AES-GCM, with the key derived through PBKDF2 from `TOFU_PLAN_PASSPHRASE` in Bitwarden. Both jobs pass it in `TF_ENCRYPTION`; without it, `tofu apply` refuses the plan. Only CI sets `TF_ENCRYPTION`, so plans made on a workstation stay unencrypted, and the state in R2 is not encrypted.
+
 `Pi-hole :: DNS records` validates `pihole/records.yaml`, then shows the diff against Pi-hole on pull requests and applies it on `main` (see [Manage internal DNS records](/how-to/manage-internal-dns/)). The self-hosted job is skipped for pull requests from forks.
 
 The `Deploy :: LXC` workflows call the reusable `lxc-compose-deploy.yaml`: **Validate** runs `docker compose config` on the stack, and **Deploy** (not on pull requests) installs Docker on the host if missing, syncs `docker/compose/lxc-<name>/` to `/opt/<name>/compose` and runs `docker compose up -d --remove-orphans`. They also run when the reusable workflow or `.github/tasks/lxc-compose-deploy.yml` change.

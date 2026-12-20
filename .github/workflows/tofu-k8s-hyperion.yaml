@@ -38,6 +38,7 @@ jobs:
           secrets: |
             64cc2302-5345-4eea-8c9a-b3390140117c > AWS_ACCESS_KEY_ID
             6184035e-bb14-488a-b14e-b33901403af8 > AWS_SECRET_ACCESS_KEY
+            06ecc63d-0608-4af9-a9a2-b526015c79e6 > TOFU_PLAN_PASSPHRASE
             ef57c68e-c227-4ff8-8dbe-b32c014db0b0 > CLOUDFLARE_API_TOKEN
             ac3f0d12-70bf-47e5-b523-b4e1013297fb > INFISICAL_ENCRYPTION_KEY
             3a657359-bbee-4555-a780-b4e10132aede > INFISICAL_AUTH_SECRET
@@ -71,6 +72,18 @@ jobs:
 
       - name: ⚙️ Init & Plan
         env: 
+          # Encrypts the plan artifact (public repo). State is not encrypted.
+          TF_ENCRYPTION: |
+            key_provider "pbkdf2" "plan" {
+              passphrase = "${{ steps.secrets-bw.outputs.TOFU_PLAN_PASSPHRASE }}"
+            }
+            method "aes_gcm" "plan" {
+              keys = key_provider.pbkdf2.plan
+            }
+            plan {
+              method   = method.aes_gcm.plan
+              enforced = true
+            }
           KUBE_CONFIG_PATH: "/tmp/kubeconfig"
         run: |
           tofu init -input=false
@@ -113,6 +126,7 @@ jobs:
           secrets: |
             64cc2302-5345-4eea-8c9a-b3390140117c > AWS_ACCESS_KEY_ID
             6184035e-bb14-488a-b14e-b33901403af8 > AWS_SECRET_ACCESS_KEY
+            06ecc63d-0608-4af9-a9a2-b526015c79e6 > TOFU_PLAN_PASSPHRASE
             ef57c68e-c227-4ff8-8dbe-b32c014db0b0 > CLOUDFLARE_API_TOKEN
             ac3f0d12-70bf-47e5-b523-b4e1013297fb > INFISICAL_ENCRYPTION_KEY
             3a657359-bbee-4555-a780-b4e10132aede > INFISICAL_AUTH_SECRET
@@ -152,6 +166,18 @@ jobs:
 
       - name: ✅ Apply Plan
         env: 
+          # Encrypts the plan artifact (public repo). State is not encrypted.
+          TF_ENCRYPTION: |
+            key_provider "pbkdf2" "plan" {
+              passphrase = "${{ steps.secrets-bw.outputs.TOFU_PLAN_PASSPHRASE }}"
+            }
+            method "aes_gcm" "plan" {
+              keys = key_provider.pbkdf2.plan
+            }
+            plan {
+              method   = method.aes_gcm.plan
+              enforced = true
+            }
           KUBE_CONFIG_PATH: "/tmp/kubeconfig"
           KUBECONFIG: "/tmp/kubeconfig"
         run: |

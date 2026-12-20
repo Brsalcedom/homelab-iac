@@ -8,10 +8,10 @@ sidebar:
 ```text
 homelab-iac/
 ├── .github/                    # Workflows, labels, labeler and PR template
-│   └── tasks/                  # Bootstrap Taskfiles (go-task) run by CI
+│   └── tasks/                  # Bootstrap and deploy Taskfiles (go-task) run by CI
 ├── cloudflare/                 # Terraform for Cloudflare (R2 state bucket)
 ├── docker/
-│   └── compose/                # Docker Compose stacks for LXC hosts (core, apps, auth, monitoring)
+│   └── compose/                # Docker Compose stacks for LXC hosts (core, apps, auth)
 ├── docs/                       # This wiki (Starlight)
 ├── kubernetes/
 │   └── applications/

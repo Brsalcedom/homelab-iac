@@ -41,7 +41,7 @@ The target node comes from the `node_name` variable (default `prox`). Override i
 
 ## Apply the change
 
-Through CI: merge to `main`; the [`Tofu :: Proxmox LXC`](/reference/ci-workflows/) workflow plans and applies.
+Through CI: merge to `main`; the [`Tofu :: Proxmox LXC`](/reference/ci-workflows/) workflow plans, and applies once the `tofu-infra` environment is approved. Read the plan before approving: removing a container from `locals.tf` destroys it with its disk, including any Docker volumes on it.
 
 From your workstation:
 
@@ -59,5 +59,7 @@ ssh root@<container-ip>
 ```
 
 Then confirm CPU, memory, disk, tags, description and network settings in the Proxmox UI.
+
+To run Docker Compose services on the container, see [Run services on LXC hosts](/how-to/run-services-on-lxc-hosts/).
 
 See [Terraform: LXC](/reference/terraform-lxc/) for the inputs and modules of this configuration.

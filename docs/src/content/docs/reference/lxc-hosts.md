@@ -12,7 +12,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | Host | IP | ID | Runs | Deployed by |
 |------|----|----|------|-------------|
 | `lxc-core` | `192.168.10.120` | 120 | Nginx Proxy Manager, cloudflared, Dozzle, Portainer | `Deploy :: LXC core`, on push to `main` |
-| `lxc-apps` | `192.168.10.121` | 121 | LinkStack, BentoPDF, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
+| `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
 | `lxc-auth` | `192.168.10.170` | 170 | Authentik | `Bootstrap :: LXC auth`, manual |
 | `pihole-01` | `192.168.10.150` | 150 | Pi-hole, installed natively without Docker | Records only: `Pi-hole :: DNS records` |
 | `github-runner-01` | `192.168.10.111` | 111 | GitHub Actions self-hosted runner | Manual, see [Set up the GitHub self-hosted runner](/how-to/setup-github-runner/) |
@@ -27,7 +27,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | cloudflared | `lxc-core` | none | Outbound only. Tunnel routes are set in the Cloudflare dashboard |
 | Dozzle | `lxc-core` | not published | `dozzle.home.cervant.net` → `http://dozzle:8080` |
 | Portainer | `lxc-core` | not published | `portainer.home.cervant.net` → `https://portainer:9443` |
-| LinkStack | `lxc-apps` | `8190` (HTTPS, self-signed) | `https://192.168.10.121:8190` |
+| LittleLink | `lxc-apps` | `8190` | `links.home.cervant.net` → `http://192.168.10.121:8190`; public at `links.cervant.net` through the Cloudflare tunnel |
 | BentoPDF | `lxc-apps` | `8080` | `pdf.home.cervant.net` → `http://192.168.10.121:8080` |
 | Dozzle agent | `lxc-apps` | `7007` | Dozzle on `lxc-core` |
 | Portainer agent | `lxc-apps` | `9001` | Portainer on `lxc-core` |
@@ -50,7 +50,6 @@ Compose prefixes volume names with the project name (`name:` in `compose.yaml`).
 | `core_npm_letsencrypt` | Nginx Proxy Manager certificates | Yes |
 | `core_portainer_data` | Portainer users, settings and environments | Yes |
 | `core_dozzle_data` | Dozzle settings | No |
-| `apps_linkstack_data` | LinkStack app, SQLite database and uploads | Yes |
 | `apps_dozzle_agent_data` | Dozzle agent state | No |
 
 ## Secrets

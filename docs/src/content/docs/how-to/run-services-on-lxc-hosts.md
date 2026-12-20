@@ -33,7 +33,7 @@ Put a service on `lxc-core` only if other services depend on it. Self-hosted app
 
    - **Image:** pin a version. Renovate only picks up files named `compose*.yaml`, which is why each host has a single file.
    - **Ports:** on `lxc-core`, don't publish ports for services that are only reached through Nginx Proxy Manager. It forwards to the container name. On `lxc-apps`, publish the port: Nginx Proxy Manager runs on another host.
-   - **Volumes:** prefer named volumes. On first start Docker fills an empty named volume with what the image has at that path. An empty bind mount hides it, which breaks images that ship their app in the volume path, like LinkStack.
+   - **Volumes:** prefer named volumes. On first start Docker fills an empty named volume with what the image has at that path. An empty bind mount hides it, which breaks images that ship their app in the volume path.
 
 2. If the service needs a secret, create it in Bitwarden Secrets Manager and add its id to `env_secrets` in the host's workflow (`.github/workflows/lxc-<name>.yaml`):
 

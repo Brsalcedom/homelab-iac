@@ -4,24 +4,41 @@
 name: apps
 
 services:
-  linkstack:
-    image: linkstackorg/linkstack:v4.8.8
+  littlelink:
+    # Only published as :latest, so it is pinned by digest; Renovate updates it.
+    image: ghcr.io/timothystewart6/littlelink-server:latest@sha256:daa43d34642a1dcd40ece134bc5ecd8be12bef77d67150f380597049456a27d4
     restart: unless-stopped
-    hostname: linkstack
     ports:
-      - "8190:443" # self-signed HTTPS
+      - "8190:3000" # links.home.cervant.net (NPM) and links.cervant.net (Cloudflare tunnel)
+    security_opt:
+      - no-new-privileges:true
+    # The whole page is defined here: edit and merge to change it. Buttons in
+    # BUTTON_ORDER go first; CUSTOM_BUTTON_* take comma-separated lists, one
+    # item per button. All variables: https://github.com/timothystewart6/littlelink-server
     environment:
-      TZ: America/Santiago
-      SERVER_ADMIN: admin@cervant.net
-      HTTP_SERVER_NAME: cervant.net
-      HTTPS_SERVER_NAME: cervant.net
-      LOG_LEVEL: info
-      PHP_MEMORY_LIMIT: 256M
-      UPLOAD_MAX_FILESIZE: 8M
-    volumes:
-      # Named volume, not a bind mount: Docker seeds it with the app from the
-      # image on first start, an empty bind mount would hide it.
-      - linkstack_data:/htdocs
+      META_TITLE: Cervant
+      META_DESCRIPTION: Cervant's links
+      META_AUTHOR: Cervant
+      OG_SITE_NAME: Cervant
+      OG_TITLE: Cervant
+      OG_URL: https://links.cervant.net
+      THEME: Dark
+      NAME: Cervant
+      BIO: Homelab and infrastructure as code
+      AVATAR_URL: https://github.com/Brsalcedom.png?size=200
+      AVATAR_2X_URL: https://github.com/Brsalcedom.png?size=400
+      AVATAR_ALT: Cervant
+      FAVICON_URL: https://github.com/Brsalcedom.png?size=64
+      BUTTON_ORDER: GITHUB,DOCS
+      GITHUB: https://github.com/Brsalcedom
+      CUSTOM_BUTTON_NAME: DOCS
+      CUSTOM_BUTTON_TEXT: Homelab docs
+      CUSTOM_BUTTON_URL: https://docs.cervant.net
+      CUSTOM_BUTTON_ALT_TEXT: Homelab documentation
+      CUSTOM_BUTTON_ICON: fas book
+      CUSTOM_BUTTON_COLOR: "#000000"
+      CUSTOM_BUTTON_TEXT_COLOR: "#ffffff"
+      FOOTER: cervant.net
 
   bentopdf:
     # Self-hosted build; PDFs are processed in the browser, nothing is stored.
@@ -61,5 +78,4 @@ services:
       - /var/lib/docker/volumes:/var/lib/docker/volumes
 
 volumes:
-  linkstack_data:
   dozzle_agent_data:

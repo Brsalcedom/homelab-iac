@@ -23,6 +23,7 @@ cnames:
     - nas
     - dozzle
     - portainer
+    - links
   hyperion-01: # Cilium Gateway
     - argocd
     - docs

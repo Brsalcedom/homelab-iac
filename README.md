@@ -48,7 +48,7 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 | Databases | CloudNativePG |
 | Registry | Zot |
 | Remote access | NetBird, Cloudflare Tunnel |
-| Containers outside K8s | Docker Swarm and Compose |
+| Containers outside K8s | Docker Compose on LXC |
 | CI/CD | GitHub Actions (self-hosted runner), Renovate, release-please |
 | Security scanning | Trivy |
 | Docs | Starlight |
@@ -63,7 +63,7 @@ See [Clusters](https://docs.cervant.net/explanation/clusters/) for the full Hype
 homelab-iac/
 ├── .github/                    # CI/CD workflows, labels and configuration
 ├── cloudflare/                 # OpenTofu for Cloudflare R2
-├── docker/                     # Compose and Swarm stacks
+├── docker/                     # Compose stacks for LXC hosts
 ├── docs/                       # Wiki (Starlight)
 ├── kubernetes/applications/
 │   └── argocd/                 # Apps managed by ArgoCD on Hyperion

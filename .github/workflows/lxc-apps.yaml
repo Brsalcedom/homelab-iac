@@ -1,0 +1,36 @@
+name: "Deploy :: LXC apps"
+
+on:
+  pull_request:
+    paths:
+      - "docker/compose/lxc-apps/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-apps.yaml"
+  push:
+    branches: ["main"]
+    paths:
+      - "docker/compose/lxc-apps/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-apps.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lxc-apps
+  cancel-in-progress: false
+
+jobs:
+  apps:
+    uses: ./.github/workflows/lxc-compose-deploy.yaml
+    with:
+      lxc_name: lxc-apps
+      stack: lxc-apps
+      runtime_path: /opt/apps
+      env_secrets: |
+        4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
+    secrets:
+      BW_TOKEN: ${{ secrets.BW_TOKEN }}

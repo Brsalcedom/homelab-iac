@@ -42,7 +42,7 @@ Names are relative to `domain`. Each CNAME target must be defined in the same fi
 ## Add a record
 
 - **App on Hyperion:** add its name under `cnames.hyperion-01`, the node that answers for the Cilium Gateway.
-- **Service behind Nginx Proxy Manager on Swarm:** add its name under `cnames.npm`.
+- **Service behind Nginx Proxy Manager on `lxc-core`:** add its name under `cnames.npm`.
 - **New machine:** add it under `hosts` with its IP.
 
 Open a pull request: the **Diff** job writes the changes to the job summary. Merge to apply.

@@ -1,0 +1,57 @@
+# lxc-core (192.168.10.120): services everything else depends on.
+# Deployed by .github/workflows/lxc-core.yaml on push to main; services removed
+# from this file are stopped on the next deploy (--remove-orphans).
+name: core
+
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:2.17.1
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81" # admin UI
+    environment:
+      DISABLE_IPV6: "true"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    # Ingress rules live in the Cloudflare dashboard (remotely managed tunnel).
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+
+  dozzle:
+    image: amir20/dozzle:v11.6.4
+    restart: unless-stopped
+    # No published port: NPM proxies dozzle.home.cervant.net to http://dozzle:8080.
+    environment:
+      DOZZLE_HOSTNAME: lxc-core
+      DOZZLE_NO_ANALYTICS: "true"
+      # Agents on the other LXC hosts, as host:port|name.
+      DOZZLE_REMOTE_AGENT: "192.168.10.121:7007|lxc-apps"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_data:/data
+
+  portainer:
+    image: portainer/portainer-ce:2.45.6
+    restart: unless-stopped
+    # No published port: NPM proxies portainer.home.cervant.net to https://portainer:9443.
+    # Manages this host through the socket and the other LXC hosts through
+    # their agents (added in the UI as <ip>:9001); AGENT_SECRET must match theirs.
+    environment:
+      AGENT_SECRET: ${PORTAINER_AGENT_SECRET:?PORTAINER_AGENT_SECRET is required}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  npm_data:
+  npm_letsencrypt:
+  dozzle_data:
+  portainer_data:

@@ -45,8 +45,3 @@ target/proxmox:
   - changed-files:
       - any-glob-to-any-file:
           - "proxmox/**/*"
-
-target/swarm:
-  - changed-files:
-      - any-glob-to-any-file:
-          - "docker/swarm/**/*"

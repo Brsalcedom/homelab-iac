@@ -21,8 +21,6 @@
   color: "1d4ed8"
 - name: target/proxmox
   color: "1d4ed8"
-- name: target/swarm
-  color: "1d4ed8"
 - name: renovate/container
   color: "027fa0"
 - name: renovate/helm

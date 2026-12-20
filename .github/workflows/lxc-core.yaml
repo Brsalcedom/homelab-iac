@@ -1,0 +1,37 @@
+name: "Deploy :: LXC core"
+
+on:
+  pull_request:
+    paths:
+      - "docker/compose/lxc-core/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-core.yaml"
+  push:
+    branches: ["main"]
+    paths:
+      - "docker/compose/lxc-core/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-core.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lxc-core
+  cancel-in-progress: false
+
+jobs:
+  core:
+    uses: ./.github/workflows/lxc-compose-deploy.yaml
+    with:
+      lxc_name: lxc-core
+      stack: lxc-core
+      runtime_path: /opt/core
+      env_secrets: |
+        0c320936-194d-4bf9-a536-b5260143cf82 > TUNNEL_TOKEN
+        4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
+    secrets:
+      BW_TOKEN: ${{ secrets.BW_TOKEN }}

@@ -42,7 +42,7 @@ Names are relative to `domain`. Each CNAME target must be defined in the same fi
 ## Add a record
 
 - **App on Hyperion:** add its name under `cnames.hyperion-01`, the node that answers for the Cilium Gateway.
-- **Service behind Nginx Proxy Manager on `lxc-core`:** add its name under `cnames.npm`.
+- **Service behind Nginx Proxy Manager on `lxc-core`:** add its name under `cnames.npm`, then create its proxy host (see [Run services on LXC hosts](/how-to/run-services-on-lxc-hosts/#publish-it-on-homecervantnet)).
 - **New machine:** add it under `hosts` with its IP.
 
 Open a pull request: the **Diff** job writes the changes to the job summary. Merge to apply.

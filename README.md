@@ -18,7 +18,7 @@ The full documentation lives in [`docs/`](./docs) and is published at **[docs.ce
 | Start here | |
 |---|---|
 | [Getting started](https://docs.cervant.net/tutorials/getting-started/) | From a fresh Proxmox node to a VM managed by OpenTofu |
-| [How-to guides](https://docs.cervant.net/how-to/deploy-vms/) | VMs, LXC containers, K3s, ArgoCD apps, the CI runner |
+| [How-to guides](https://docs.cervant.net/how-to/deploy-vms/) | VMs, LXC containers and their Compose stacks, K3s, ArgoCD apps, the CI runner |
 | [Reference](https://docs.cervant.net/reference/repository-layout/) | Layout, Proxmox permissions, environment variables, workflows |
 | [Architecture](https://docs.cervant.net/explanation/architecture/) | How the layers fit together and why |
 

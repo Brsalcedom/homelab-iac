@@ -13,7 +13,7 @@
     { "matchUpdateTypes": ["patch"],  "addLabels": ["type/patch"],  "semanticCommitType": "chore" },
 
     { "matchManagers":   ["github-actions"], "addLabels": ["renovate/github-action"], "semanticCommitType": "ci",   "semanticCommitScope": "github-action", "commitMessageTopic": "action {{depName}}" },
-    { "matchManagers":   ["helm"],           "addLabels": ["renovate/helm"],          "semanticCommitScope": "helm", "commitMessageTopic": "chart {{depName}}" },
+    { "matchDatasources": ["helm"],          "addLabels": ["renovate/helm"],         "semanticCommitScope": "helm", "commitMessageTopic": "chart {{depName}}" },
     { "matchManagers":   ["terraform"],      "addLabels": ["renovate/terraform"] },
 
     { "matchDatasources": ["docker"],        "addLabels": ["renovate/container"],     "semanticCommitScope": "container", "commitMessageTopic": "image {{depName}}" },

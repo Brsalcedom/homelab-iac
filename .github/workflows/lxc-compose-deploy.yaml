@@ -1,0 +1,147 @@
+name: "Deploy :: LXC compose (reusable)"
+
+# Called by one workflow per LXC (lxc-core.yaml, lxc-apps.yaml). Validates the
+# stack on pull requests; on push and dispatch it also bootstraps Docker on the
+# host and deploys docker/compose/<stack>/compose.yaml there.
+
+on:
+  workflow_call:
+    inputs:
+      lxc_name:
+        description: "Container key in terraform/proxmox/lxc/locals.tf; its ip is the target host"
+        type: string
+        required: true
+      stack:
+        description: "Directory under docker/compose/"
+        type: string
+        required: true
+      runtime_path:
+        description: "Directory on the host"
+        type: string
+        required: true
+      env_secrets:
+        description: "Bitwarden secrets written to the stack's .env, one '<secret id> > NAME' per line"
+        type: string
+        required: false
+        default: ""
+    secrets:
+      BW_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  STACK_DIR: docker/compose/${{ inputs.stack }}
+  ENV_SECRETS: ${{ inputs.env_secrets }}
+
+jobs:
+  validate:
+    name: "🧪 Validate"
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🧾 Checkout
+        uses: actions/checkout@v7
+
+      - name: ✅ docker compose config
+        shell: bash
+        run: |
+          # Placeholder values, only so required variables interpolate.
+          printf '%s\n' "$ENV_SECRETS" \
+            | sed -n 's/.*>[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*$/\1=validate/p' \
+            > "$STACK_DIR/.env"
+          docker compose --project-directory "$STACK_DIR" -f "$STACK_DIR/compose.yaml" config --quiet
+          echo "[INFO] $STACK_DIR/compose.yaml is valid"
+
+  deploy:
+    name: "🚀 Deploy"
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    container:
+      image: brsalcedom/homelab-ci:2.5.0
+    env:
+      LXC_USER: root
+      SSH_PORT: "22"
+      SSH_KEY_PATH: /root/.ssh/lxc_key
+    steps:
+      - name: 🧾 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🔐 Get secrets from Bitwarden
+        uses: bitwarden/sm-action@v3.0.1
+        with:
+          access_token: ${{ secrets.BW_TOKEN }}
+          base_url: https://vault.bitwarden.com
+          secrets: |
+            f5a47b3b-df1e-4b6b-9d46-b4120005336a > LXC_SSH_PRIVATE_KEY
+            ${{ inputs.env_secrets }}
+
+      - name: 🎯 Resolve host from Terraform locals
+        id: host
+        shell: bash
+        env:
+          LXC_NAME: ${{ inputs.lxc_name }}
+        run: |
+          LXC_HOST=$(awk -v name="\"$LXC_NAME\"" '
+            index($0, name) && /=/ {in_block=1; next}
+            in_block && /ip[[:space:]]*=/ {
+              if (match($0, /"([0-9.]+)"/)) { print substr($0, RSTART+1, RLENGTH-2); exit }
+            }
+            in_block && /^[[:space:]]*},?[[:space:]]*$/ {in_block=0}
+          ' terraform/proxmox/lxc/locals.tf)
+
+          if [ -z "$LXC_HOST" ]; then
+            echo "[ERROR] Could not resolve ip for $LXC_NAME from terraform/proxmox/lxc/locals.tf"
+            exit 1
+          fi
+          echo "[INFO] $LXC_NAME -> $LXC_HOST"
+          echo "lxc_host=$LXC_HOST" >> "$GITHUB_OUTPUT"
+
+      - name: 🔑 Write SSH key and .env
+        shell: bash
+        run: |
+          if [ -z "${LXC_SSH_PRIVATE_KEY:-}" ]; then
+            echo "[ERROR] Missing Bitwarden secret LXC_SSH_PRIVATE_KEY"
+            exit 1
+          fi
+          mkdir -p /root/.ssh
+          printf '%s' "$LXC_SSH_PRIVATE_KEY" > "$SSH_KEY_PATH"
+          chmod 600 "$SSH_KEY_PATH"
+
+          umask 077
+          : > "$RUNNER_TEMP/stack.env"
+          for name in $(printf '%s\n' "$ENV_SECRETS" | sed -n 's/.*>[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*$/\1/p'); do
+            if [ -z "${!name:-}" ]; then
+              echo "[ERROR] Missing Bitwarden secret $name"
+              exit 1
+            fi
+            printf '%s=%s\n' "$name" "${!name}" >> "$RUNNER_TEMP/stack.env"
+          done
+
+      - name: ⚙️ Bootstrap and deploy
+        env:
+          LXC_HOST: ${{ steps.host.outputs.lxc_host }}
+          STACK_SOURCE: ${{ github.workspace }}/${{ env.STACK_DIR }}
+          RUNTIME_PATH: ${{ inputs.runtime_path }}
+        run: |
+          if [ -s "$RUNNER_TEMP/stack.env" ]; then export ENV_SOURCE="$RUNNER_TEMP/stack.env"; fi
+          task --silent --taskfile "$GITHUB_WORKSPACE/.github/tasks/lxc-compose-deploy.yml"
+
+      - name: 📋 Summary
+        run: |
+          {
+            echo "## Deploy ${{ inputs.lxc_name }}"
+            echo
+            echo "- Host: \`${{ steps.host.outputs.lxc_host }}\`"
+            echo "- Stack: \`${{ env.STACK_DIR }}/compose.yaml\` -> \`${{ inputs.runtime_path }}/compose\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The container runs as root (ssh needs a passwd entry for its uid), so
+      # what it writes under _work, like sm-action's binary in _actions, ends up
+      # owned by root and the runner can't clean it up on the next job.
+      - name: 🧹 Clean up and hand _work back to the runner user
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/stack.env" "$SSH_KEY_PATH"
+          chown -R 1000:1000 /__w

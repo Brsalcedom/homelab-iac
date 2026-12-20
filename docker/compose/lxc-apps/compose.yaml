@@ -1,0 +1,46 @@
+# lxc-apps (192.168.10.121): self-hosted apps until they move to Kubernetes.
+# Deployed by .github/workflows/lxc-apps.yaml on push to main; services removed
+# from this file are stopped on the next deploy (--remove-orphans).
+name: apps
+
+services:
+  linkstack:
+    image: linkstackorg/linkstack:v4.8.8
+    restart: unless-stopped
+    hostname: linkstack
+    ports:
+      - "8190:443" # self-signed HTTPS
+    environment:
+      TZ: America/Santiago
+      SERVER_ADMIN: admin@cervant.net
+      HTTP_SERVER_NAME: cervant.net
+      HTTPS_SERVER_NAME: cervant.net
+      LOG_LEVEL: info
+      PHP_MEMORY_LIMIT: 256M
+      UPLOAD_MAX_FILESIZE: 8M
+    volumes:
+      # Named volume, not a bind mount: Docker seeds it with the app from the
+      # image on first start, an empty bind mount would hide it.
+      - linkstack_data:/htdocs
+
+  bentopdf:
+    # Self-hosted build; PDFs are processed in the browser, nothing is stored.
+    image: ghcr.io/alam00000/bentopdf-simple:2.8.12
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DISABLE_IPV6: "true"
+
+  portainer:
+    image: portainer/portainer-ce:2.45.6
+    restart: unless-stopped
+    ports:
+      - "9443:9443" # portainer-apps.home.cervant.net, via NPM
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  linkstack_data:
+  portainer_data:

@@ -12,6 +12,8 @@ hosts:
   swarm-01: 192.168.10.103
   swarm-02: 192.168.10.104
   hyperion-01: 192.168.10.201
+  lxc-core: 192.168.10.120
+  lxc-apps: 192.168.10.121
 
 # CNAME records, grouped by target: target -> [aliases]
 cnames:
@@ -23,6 +25,8 @@ cnames:
     - nexterm
     - pdf
     - nas
+    - portainer-core
+    - portainer-apps
   hyperion-01: # Cilium Gateway
     - argocd
     - docs

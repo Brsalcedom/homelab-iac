@@ -1,0 +1,40 @@
+# lxc-core (192.168.10.120): services everything else depends on.
+# Deployed by .github/workflows/lxc-core.yaml on push to main; services removed
+# from this file are stopped on the next deploy (--remove-orphans).
+name: core
+
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:2.17.1
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81" # admin UI
+    environment:
+      DISABLE_IPV6: "true"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    # Ingress rules live in the Cloudflare dashboard (remotely managed tunnel).
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+
+  portainer:
+    image: portainer/portainer-ce:2.45.6
+    restart: unless-stopped
+    ports:
+      - "9443:9443" # portainer-core.home.cervant.net, via NPM
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  npm_data:
+  npm_letsencrypt:
+  portainer_data:

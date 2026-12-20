@@ -39,6 +39,18 @@ locals {
       disk        = 30
       tags        = ["monitoring", "observability", "dashboard", "logging"]
     },
+    "lxc-core" = {
+      description = "Core services: NPM, cloudflared | IP: 192.168.10.120"
+      ip          = "192.168.10.120"
+      id          = 120
+      tags        = ["docker", "core", "proxy"]
+    },
+    "lxc-apps" = {
+      description = "Self-hosted apps until they move to Kubernetes | IP: 192.168.10.121"
+      ip          = "192.168.10.121"
+      id          = 121
+      tags        = ["docker", "apps"]
+    },
     "pihole-01" = {
       description = "Pihole | IP: 192.168.10.150"
       ip          = "192.168.10.150"

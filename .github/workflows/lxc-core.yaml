@@ -1,0 +1,37 @@
+name: "Deploy :: LXC core"
+
+on:
+  pull_request:
+    paths:
+      - "docker/compose/lxc-core/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-core.yaml"
+  push:
+    branches: ["main"]
+    paths:
+      - "docker/compose/lxc-core/**"
+      - ".github/tasks/lxc-compose-deploy.yml"
+      - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/workflows/lxc-core.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lxc-core
+  cancel-in-progress: false
+
+jobs:
+  core:
+    uses: ./.github/workflows/lxc-compose-deploy.yaml
+    with:
+      lxc_name: lxc-core
+      stack: lxc-core
+      runtime_path: /opt/core
+      # TODO: replace with the Bitwarden secret id of the tunnel token.
+      env_secrets: |
+        00000000-0000-0000-0000-000000000000 > TUNNEL_TOKEN
+    secrets:
+      BW_TOKEN: ${{ secrets.BW_TOKEN }}

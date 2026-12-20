@@ -28,3 +28,11 @@
 	- genera los arrays `dns.hosts` y `dns.cnameRecords`.
 	- compara contra Pi-hole por SSH (`diff`) y los reemplaza completos (`apply`).
 - Resultado esperado: Pi-hole contiene exactamente los registros del archivo; lo creado a mano en la UI se elimina.
+
+5. `lxc-compose-deploy.yml`
+- Objetivo: bootstrap y deploy de un stack compose en un LXC (`lxc-core`, `lxc-apps`).
+- Que hace:
+	- instala Docker en el host remoto (si no existe).
+	- reemplaza `<RUNTIME_PATH>/compose` con `docker/compose/lxc-<name>/` y escribe el `.env` si se le pasa.
+	- ejecuta `docker compose pull` y `docker compose up -d --remove-orphans`.
+- Resultado esperado: el host corre exactamente los servicios de su `compose.yaml`; lo que se borra del archivo se detiene.

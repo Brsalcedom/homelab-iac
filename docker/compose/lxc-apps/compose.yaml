@@ -32,6 +32,22 @@ services:
     environment:
       DISABLE_IPV6: "true"
 
+  dozzle-agent:
+    image: amir20/dozzle:v11.6.4
+    restart: unless-stopped
+    command: agent
+    ports:
+      - "7007:7007" # read by the Dozzle hub on lxc-core
+    environment:
+      DOZZLE_HOSTNAME: lxc-apps
+      # The agent ships the same TLS certificate as every Dozzle image, so
+      # anyone on the LAN can connect to it: logs only, no actions or shell.
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_agent_data:/data
+
   portainer:
     image: portainer/portainer-ce:2.45.6
     restart: unless-stopped
@@ -43,4 +59,5 @@ services:
 
 volumes:
   linkstack_data:
+  dozzle_agent_data:
   portainer_data:

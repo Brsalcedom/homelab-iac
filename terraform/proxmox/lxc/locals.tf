@@ -12,35 +12,14 @@ locals {
   }
 
   containers = {
-    "swarm-01" = {
-      description = "Docker Swarm node 01 | IP: 192.168.10.103"
-      ip          = "192.168.10.103"
-      id          = 103
-      tags        = ["docker", "swarm"]
-    },
-    "swarm-02" = {
-      description = "Docker Swarm node 02 | IP: 192.168.10.104"
-      ip          = "192.168.10.104"
-      id          = 104
-      tags        = ["docker", "swarm"]
-    },
     "github-runner-01" = {
       description = "Github Runner | IP: 192.168.10.111"
       ip          = "192.168.10.111"
       id          = 111
       tags        = ["github-runner"]
     },
-    "lxc-monitoring-01" = {
-      description = "Monitoring & Observability | IP: 192.168.10.114"
-      ip          = "192.168.10.114"
-      id          = 114
-      cpu         = 4
-      memory      = 4096
-      disk        = 30
-      tags        = ["monitoring", "observability", "dashboard", "logging"]
-    },
     "lxc-core" = {
-      description = "Core services: NPM, cloudflared | IP: 192.168.10.120"
+      description = "Core services: NPM, cloudflared, Dozzle, Portainer | IP: 192.168.10.120"
       ip          = "192.168.10.120"
       id          = 120
       tags        = ["docker", "core", "proxy"]

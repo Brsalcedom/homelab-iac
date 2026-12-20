@@ -25,11 +25,23 @@ services:
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
 
+  dozzle:
+    image: amir20/dozzle:v11.6.4
+    restart: unless-stopped
+    # No published port: NPM proxies dozzle.home.cervant.net to http://dozzle:8080.
+    environment:
+      DOZZLE_HOSTNAME: lxc-core
+      DOZZLE_NO_ANALYTICS: "true"
+      # Agents on the other LXC hosts, as host:port|name.
+      DOZZLE_REMOTE_AGENT: "192.168.10.121:7007|lxc-apps"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_data:/data
+
   portainer:
     image: portainer/portainer-ce:2.45.6
     restart: unless-stopped
-    ports:
-      - "9443:9443" # portainer-core.home.cervant.net, via NPM
+    # No published port: NPM proxies portainer-core.home.cervant.net to https://portainer:9443.
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
@@ -37,4 +49,5 @@ services:
 volumes:
   npm_data:
   npm_letsencrypt:
+  dozzle_data:
   portainer_data:

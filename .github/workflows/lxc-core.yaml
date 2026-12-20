@@ -30,8 +30,7 @@ jobs:
       lxc_name: lxc-core
       stack: lxc-core
       runtime_path: /opt/core
-      # TODO: replace with the Bitwarden secret id of the tunnel token.
       env_secrets: |
-        00000000-0000-0000-0000-000000000000 > TUNNEL_TOKEN
+        0c320936-194d-4bf9-a536-b5260143cf82 > TUNNEL_TOKEN
     secrets:
       BW_TOKEN: ${{ secrets.BW_TOKEN }}

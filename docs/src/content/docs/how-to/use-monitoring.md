@@ -98,7 +98,7 @@ Alloy reads pod logs through the Kubernetes API and adds these labels:
 {job="kubernetes-events"} |= "Warning"
 ```
 
-Only Hyperion's pods are collected. The LXC hosts and Swarm aren't, and Dozzle is still the way to read their container logs.
+Only Hyperion's pods are collected. The LXC hosts aren't: read their container logs in Dozzle on `lxc-core` (`dozzle.home.cervant.net`), which also shows `lxc-apps` through its agent.
 
 ## Scrape an app
 

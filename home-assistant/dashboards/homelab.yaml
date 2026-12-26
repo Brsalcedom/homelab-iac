@@ -1,0 +1,290 @@
+# Homelab dashboard. In Home Assistant, open the dashboard, edit it, and paste
+# this in the raw configuration editor (three dots menu). It replaces the whole
+# dashboard. The entities come from packages/homelab.yaml.
+views:
+  - title: Homelab
+    path: homelab
+    icon: mdi:server
+    type: sections
+    max_columns: 3
+    header:
+      layout: responsive
+      card:
+        type: markdown
+        text_only: true
+        content: |-
+          {% set down = states.binary_sensor
+             | selectattr('entity_id', 'match', 'binary_sensor.homelab_')
+             | selectattr('state', 'eq', 'off') | map(attribute='name') | list %}
+          # Homelab
+          {% if not has_value('sensor.homelab_services_down') -%}
+          ⚠️ No data from Prometheus
+          {%- elif down -%}
+          🔴 Down: **{{ down | join(', ') | replace('Homelab ', '') }}**
+          {%- else -%}
+          🟢 All services up
+          {%- endif %}
+    # Only shown while there is something to look at.
+    badges:
+      - type: entity
+        entity: sensor.homelab_services_down
+        name: Services down
+        show_name: true
+        color: red
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_services_down
+            above: 0
+      - type: entity
+        entity: sensor.homelab_apps_unhealthy
+        name: Apps unhealthy
+        show_name: true
+        color: red
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_apps_unhealthy
+            above: 0
+      - type: entity
+        entity: sensor.homelab_pods_not_running
+        name: Pods not running
+        show_name: true
+        color: orange
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_pods_not_running
+            above: 0
+      - type: entity
+        entity: sensor.homelab_apps_out_of_sync
+        name: Apps out of sync
+        show_name: true
+        color: orange
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_apps_out_of_sync
+            above: 0
+      - type: entity
+        entity: sensor.homelab_memory
+        name: Memory
+        show_name: true
+        color: orange
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_memory
+            above: 90
+      - type: entity
+        entity: sensor.homelab_disk
+        name: Disk
+        show_name: true
+        color: orange
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_disk
+            above: 80
+      - type: entity
+        entity: sensor.homelab_certificate_expiry
+        name: Certificate expiry
+        show_name: true
+        color: red
+        visibility:
+          - condition: numeric_state
+            entity: sensor.homelab_certificate_expiry
+            below: 14
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Services
+            icon: mdi:lan-connect
+          - type: tile
+            entity: binary_sensor.homelab_argocd
+            name: ArgoCD
+            icon: mdi:source-branch-sync
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://argocd.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_docs
+            name: Docs
+            icon: mdi:book-open-variant
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://docs.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_grafana
+            name: Grafana
+            icon: mdi:chart-areaspline
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://grafana.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_home_assistant
+            name: Home Assistant
+            icon: mdi:home-assistant
+            color: green
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.homelab_infisical
+            name: Infisical
+            icon: mdi:key-variant
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://infisical.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_pi_hole
+            name: Pi-hole
+            icon: mdi:pi-hole
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://pihole.home.cervant.net/admin/
+          - type: tile
+            entity: binary_sensor.homelab_pi_hole_dns
+            name: Pi-hole DNS
+            icon: mdi:dns
+            color: green
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.homelab_pocket_id
+            name: Pocket ID
+            icon: mdi:account-key
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://pocket.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_proxmox
+            name: Proxmox
+            icon: mdi:server
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://192.168.10.131:8006
+          - type: tile
+            entity: binary_sensor.homelab_zot
+            name: Zot
+            icon: mdi:package-variant-closed
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://zot.home.cervant.net
+      - type: grid
+        cards:
+          - type: heading
+            heading: Hyperion
+            icon: mdi:server
+            tap_action:
+              action: url
+              url_path: https://grafana.home.cervant.net
+          - type: tile
+            entity: sensor.homelab_cpu
+            name: CPU
+            color: light-blue
+            grid_options:
+              columns: full
+            features:
+              - type: trend-graph
+                hours_to_show: 24
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.homelab_memory
+            name: Memory
+            color: purple
+            grid_options:
+              columns: full
+            features:
+              - type: trend-graph
+                hours_to_show: 24
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.homelab_disk
+            name: Disk
+            color: teal
+            grid_options:
+              columns: full
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 75
+                    color: "#ffa600"
+                  - from: 85
+                    color: "#db4437"
+      - type: grid
+        cards:
+          - type: heading
+            heading: Kubernetes
+            icon: mdi:kubernetes
+            tap_action:
+              action: url
+              url_path: https://argocd.home.cervant.net
+          - type: tile
+            entity: sensor.homelab_pods_not_running
+            name: Pods not running
+            color: blue
+            vertical: true
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.homelab_apps_unhealthy
+            name: Apps unhealthy
+            color: pink
+            vertical: true
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.homelab_apps_out_of_sync
+            name: Apps out of sync
+            color: amber
+            vertical: true
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.homelab_certificate_expiry
+            name: Certificate expiry
+            color: green
+            vertical: true
+            grid_options:
+              columns: 6

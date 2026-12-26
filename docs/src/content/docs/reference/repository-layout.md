@@ -13,7 +13,7 @@ homelab-iac/
 ├── docker/
 │   └── compose/                # Docker Compose stacks for LXC hosts (core, apps, auth)
 ├── docs/                       # This wiki (Starlight)
-├── home-assistant/             # Home Assistant sensors and dashboard card, copied by hand
+├── home-assistant/             # Home Assistant sensors and dashboard, copied by hand
 ├── kubernetes/
 │   └── applications/
 │       └── argocd/             # Apps managed by ArgoCD on Hyperion

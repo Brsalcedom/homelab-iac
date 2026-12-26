@@ -23,7 +23,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 
 | Service | Host | Port on the host | Reached at |
 |---------|------|------------------|------------|
-| Nginx Proxy Manager | `lxc-core` | `80`, `443`; admin UI on `81` | Every name under `cnames.npm` in `pihole/records.yaml` |
+| Nginx Proxy Manager | `lxc-core` | `80`, `443`; admin UI on `81` | Every name that points at `npm` in `pihole/records.yaml` |
 | cloudflared | `lxc-core` | none | Outbound only. Tunnel routes are set in the Cloudflare dashboard |
 | Dozzle | `lxc-core` | not published | `dozzle.home.cervant.net` → `http://dozzle:8080` |
 | Portainer | `lxc-core` | not published | `portainer.home.cervant.net` → `https://portainer:9443` |

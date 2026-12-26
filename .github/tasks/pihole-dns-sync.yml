@@ -1,9 +1,10 @@
 version: '3'
 
 # Syncs the Pi-hole local DNS from pihole/records.yaml: the records
-# (dns.hosts and dns.cnameRecords) and local=/<domain>/ in misc.dnsmasq_lines,
-# so Pi-hole answers NXDOMAIN for names under the domain that aren't defined
-# instead of forwarding them. All three arrays are replaced as a whole.
+# (dns.hosts and dns.cnameRecords) and one local=/<domain>/ per domain in
+# misc.dnsmasq_lines, so Pi-hole answers NXDOMAIN for names under those domains
+# that aren't defined instead of forwarding them. All three arrays are replaced
+# as a whole.
 
 vars:
   LXC_USER: '{{env "LXC_USER" | default "root"}}'
@@ -40,25 +41,38 @@ tasks:
         mv {{.YQ}}.download {{.YQ}}
 
   validate:
-    desc: "Validate pihole/records.yaml: names, IPs, CNAME targets and loops"
+    desc: "Validate pihole/records.yaml and build the arrays: domains, names, IPs, CNAME targets and loops"
     silent: true
     deps: [install-yq]
     cmds:
       - |
         set -e
         mkdir -p {{.WORK_DIR}}
-        domain=$({{.YQ}} '.domain // ""' "{{.RECORDS_FILE}}")
 
-        # One line per record: "<kind> <name> <value>"
-        {{.YQ}} '.hosts // {} | to_entries | .[] | "host " + .key + " " + .value' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/entries
-        {{.YQ}} '.cnames // {} | to_entries | .[] | .key as $t | .value[] | "cname " + . + " " + $t' "{{.RECORDS_FILE}}" >> {{.WORK_DIR}}/entries
+        # Names are relative to the domain of their section; a name ending in a
+        # dot is absolute and is used as is, without the dot.
+        {{.YQ}} -o=json -I=0 '[.domains // {} | to_entries | .[] | .key as $d | .value.hosts // {} | to_entries | .[] | .value + " " + ((.key | select(test("[.]$")) | sub("[.]$"; "")) // (.key + "." + $d))] | sort' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/hosts.json
+        {{.YQ}} -o=json -I=0 '[.domains // {} | to_entries | .[] | .key as $d | .value.cnames // {} | to_entries | .[] | ((.key | select(test("[.]$")) | sub("[.]$"; "")) // (.key + "." + $d)) as $t | .value[] | ((select(test("[.]$")) | sub("[.]$"; "")) // (. + "." + $d)) + "," + $t] | sort' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/cnames.json
+        # Cloudflare signs the zone with DNSSEC and answers NOERROR with no data,
+        # not NXDOMAIN, for names that don't exist. musl (Alpine images) stops
+        # walking the search list on that answer, so with home.cervant.net in
+        # the search list a pod can't resolve grafana.com. Answering each domain
+        # locally makes Pi-hole return NXDOMAIN instead.
+        {{.YQ}} -o=json -I=0 '[.domains // {} | keys | .[] | "local=/" + . + "/"] | sort' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/dnsmasq.json
 
-        awk -v domain="$domain" '
+        # One line per record: "<kind> <fqdn> <value>"
+        {
+          {{.YQ}} '.domains // {} | keys | .[] | "domain " + . + " -"' "{{.RECORDS_FILE}}"
+          {{.YQ}} -p=json -o=yaml '.[]' {{.WORK_DIR}}/hosts.json | awk '{ print "host", $2, $1 }'
+          {{.YQ}} -p=json -o=yaml '.[]' {{.WORK_DIR}}/cnames.json | awk -F, '{ print "cname", $1, $2 }'
+        } > {{.WORK_DIR}}/entries
+
+        awk '
           function fail(msg) { print "[ERROR] " msg > "/dev/stderr"; bad = 1 }
-          BEGIN { if (domain == "") fail("domain is not set") }
           {
             kind = $1; name = $2; value = $3
-            if (name !~ /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/) fail(kind " name is not a valid DNS label: " name)
+            if (name !~ /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/) fail(kind " is not a valid DNS name: " name)
+            if (kind == "domain") { ndomains++; next }
             if (name in seen) fail("duplicate name: " name)
             seen[name] = kind
             if (kind == "host") {
@@ -71,8 +85,9 @@ tasks:
             }
           }
           END {
+            if (ndomains == 0) fail("no domains defined")
             # dnsmasq only follows a CNAME whose target is local, so every
-            # chain has to end at a host record.
+            # chain has to end at a host record, in any of the domains.
             for (alias in target) {
               cur = alias
               for (steps = 0; (cur in target) && steps <= ncnames; steps++) cur = target[cur]
@@ -83,24 +98,15 @@ tasks:
           }
         ' {{.WORK_DIR}}/entries
 
-        echo "[INFO] {{.RECORDS_FILE}} is valid ($(grep -c '^host ' {{.WORK_DIR}}/entries) hosts, $(grep -c '^cname ' {{.WORK_DIR}}/entries) CNAMEs)"
+        echo "[INFO] {{.RECORDS_FILE}} is valid ($(grep -c '^domain ' {{.WORK_DIR}}/entries) domains, $(grep -c '^host ' {{.WORK_DIR}}/entries) hosts, $(grep -c '^cname ' {{.WORK_DIR}}/entries) CNAMEs)"
 
   render:
-    desc: "Render the dns.hosts, dns.cnameRecords and misc.dnsmasq_lines arrays from pihole/records.yaml"
+    desc: "Render the desired dns.hosts, dns.cnameRecords and misc.dnsmasq_lines from the arrays built by validate"
     silent: true
     deps: [validate]
     cmds:
       - |
         set -e
-        {{.YQ}} -o=json -I=0 '.domain as $d | [.hosts // {} | to_entries | .[] | .value + " " + .key + "." + $d] | sort' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/hosts.json
-        {{.YQ}} -o=json -I=0 '.domain as $d | [.cnames // {} | to_entries | .[] | .key as $t | .value[] | . + "." + $d + "," + $t + "." + $d] | sort' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/cnames.json
-        # Cloudflare signs the zone with DNSSEC and answers NOERROR with no data,
-        # not NXDOMAIN, for names that don't exist. musl (Alpine images) stops
-        # walking the search list on that answer, so with home.cervant.net in
-        # the search list a pod can't resolve grafana.com. Answering the domain
-        # locally makes Pi-hole return NXDOMAIN instead.
-        {{.YQ}} -o=json -I=0 '["local=/" + .domain + "/"]' "{{.RECORDS_FILE}}" > {{.WORK_DIR}}/dnsmasq.json
-
         {
           {{.YQ}} -p=json -o=yaml '.[] | "dns.hosts " + .' {{.WORK_DIR}}/hosts.json
           {{.YQ}} -p=json -o=yaml '.[] | "dns.cnameRecords " + .' {{.WORK_DIR}}/cnames.json

@@ -114,6 +114,9 @@ tasks:
         {{.SSH}} bash <<'EOF'
         set -e
         cd "{{.RUNTIME_PATH}}/compose"
+        # For services that mount files from the stack: used in a label, it makes
+        # Compose recreate them on every deploy (see gatus in lxc-apps).
+        export DEPLOY_ID=$(date +%s)
         docker compose pull --quiet
         docker compose up -d --remove-orphans
         docker compose ps

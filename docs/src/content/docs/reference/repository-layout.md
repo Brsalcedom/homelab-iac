@@ -44,7 +44,7 @@ Each directory under `kubernetes/applications/argocd/` holds one app: an `applic
 | `alloy` | Ships pod logs and cluster events to Loki |
 | `argocd-image-updater` | Updates app images from their registries (argocd write-back) |
 | `argocd-sso` | `argocd-oidc` Secret with the Pocket ID clients for ArgoCD, from Infisical |
-| `blackbox-exporter` | HTTP and DNS uptime probes |
+| `blackbox-exporter` | HTTP uptime probes of the apps on Kubernetes |
 | `cloudnative-pg` | PostgreSQL operator |
 | `homelab-docs` | This wiki, served internally |
 | `infisical` | Infisical secrets operator |

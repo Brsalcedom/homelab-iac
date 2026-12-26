@@ -49,6 +49,24 @@ services:
     environment:
       DISABLE_IPV6: "true"
 
+  gatus:
+    # Status of the apps that don't run on Kubernetes, read by Home Assistant.
+    # What it checks is in gatus/config.yaml.
+    image: ghcr.io/twin/gatus:v5.38.0
+    restart: unless-stopped
+    ports:
+      - "8081:8080" # status.home.cervant.net (NPM)
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      # Changes on every deploy, so the container is recreated and mounts the
+      # new gatus/: each deploy replaces the directory, and Compose doesn't
+      # notice changes in mounted files.
+      homelab.deploy-id: ${DEPLOY_ID:-manual}
+    volumes:
+      - ./gatus:/config:ro
+      - gatus_data:/data
+
   dozzle-agent:
     image: amir20/dozzle:v11.6.4
     restart: unless-stopped
@@ -79,3 +97,4 @@ services:
 
 volumes:
   dozzle_agent_data:
+  gatus_data:

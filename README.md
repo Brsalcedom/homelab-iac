@@ -48,7 +48,7 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 | Databases | CloudNativePG |
 | Registry | Zot |
 | Remote access | Cloudflare Tunnel |
-| Observability | Prometheus, Grafana, Loki, Alloy, blackbox_exporter; status dashboard in Home Assistant |
+| Observability | Prometheus, Grafana, Loki, Alloy, blackbox_exporter; Gatus for LXC and VMs; status dashboard in Home Assistant |
 | Containers outside K8s | Docker Compose on LXC |
 | CI/CD | GitHub Actions (self-hosted runner), Renovate, release-please |
 | Security scanning | Trivy |

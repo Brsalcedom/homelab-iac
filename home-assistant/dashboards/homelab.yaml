@@ -1,6 +1,8 @@
 # Homelab dashboard. In Home Assistant, open the dashboard, edit it, and paste
 # this in the raw configuration editor (three dots menu). It replaces the whole
-# dashboard. The entities come from packages/homelab.yaml.
+# dashboard. The homelab_* entities come from
+# packages/homelab.yaml; <machine>_status, _cpu_usage and _memory_usage_percentage
+# from the Proxmox VE integration.
 views:
   - title: Homelab
     path: homelab
@@ -17,24 +19,19 @@ views:
              | selectattr('entity_id', 'match', 'binary_sensor.homelab_')
              | selectattr('state', 'eq', 'off') | map(attribute='name') | list %}
           # Homelab
-          {% if not has_value('sensor.homelab_services_down') -%}
-          ⚠️ No data from Prometheus
-          {%- elif down -%}
-          🔴 Down: **{{ down | join(', ') | replace('Homelab ', '') }}**
-          {%- else -%}
+          {% if not has_value('sensor.homelab_cpu') %}⚠️ No data from Prometheus (Kubernetes)
+
+          {% endif -%}
+          {% if not has_value('binary_sensor.homelab_nginx_proxy_manager') %}⚠️ No data from Gatus (LXC and VMs)
+
+          {% endif -%}
+          {% if down -%}
+          🔴 Down: **{{ down | join(', ') | replace('Homelab ', '') | replace('Proxmox', 'prox-01') }}**
+          {%- elif has_value('sensor.homelab_cpu') and has_value('binary_sensor.homelab_nginx_proxy_manager') -%}
           🟢 All services up
           {%- endif %}
     # Only shown while there is something to look at.
     badges:
-      - type: entity
-        entity: sensor.homelab_services_down
-        name: Services down
-        show_name: true
-        color: red
-        visibility:
-          - condition: numeric_state
-            entity: sensor.homelab_services_down
-            above: 0
       - type: entity
         entity: sensor.homelab_apps_unhealthy
         name: Apps unhealthy
@@ -91,112 +88,85 @@ views:
             below: 14
     sections:
       - type: grid
+        column_span: 3
+        background: true
         cards:
           - type: heading
-            heading: Services
-            icon: mdi:lan-connect
+            heading: Hypervisor
+            icon: mdi:server-network
+          - type: heading
+            heading: prox-01
+            heading_style: subtitle
+            icon: mdi:server
+            badges:
+              - type: entity
+                entity: binary_sensor.prox_01_status
+                show_state: true
+                color: green
           - type: tile
-            entity: binary_sensor.homelab_argocd
-            name: ArgoCD
-            icon: mdi:source-branch-sync
-            color: green
+            entity: sensor.prox_01_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
             grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://argocd.home.cervant.net
+              columns: 12
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
           - type: tile
-            entity: binary_sensor.homelab_docs
-            name: Docs
-            icon: mdi:book-open-variant
-            color: green
+            entity: sensor.prox_01_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
             grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://docs.home.cervant.net
-          - type: tile
-            entity: binary_sensor.homelab_grafana
-            name: Grafana
-            icon: mdi:chart-areaspline
-            color: green
-            grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://grafana.home.cervant.net
-          - type: tile
-            entity: binary_sensor.homelab_home_assistant
-            name: Home Assistant
-            icon: mdi:home-assistant
-            color: green
-            grid_options:
-              columns: 6
-          - type: tile
-            entity: binary_sensor.homelab_infisical
-            name: Infisical
-            icon: mdi:key-variant
-            color: green
-            grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://infisical.home.cervant.net
-          - type: tile
-            entity: binary_sensor.homelab_pi_hole
-            name: Pi-hole
-            icon: mdi:pi-hole
-            color: green
-            grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://pihole.home.cervant.net/admin/
-          - type: tile
-            entity: binary_sensor.homelab_pi_hole_dns
-            name: Pi-hole DNS
-            icon: mdi:dns
-            color: green
-            grid_options:
-              columns: 6
-          - type: tile
-            entity: binary_sensor.homelab_pocket_id
-            name: Pocket ID
-            icon: mdi:account-key
-            color: green
-            grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://pocket.home.cervant.net
+              columns: 12
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
           - type: tile
             entity: binary_sensor.homelab_proxmox
             name: Proxmox
-            icon: mdi:server
+            icon: mdi:web
             color: green
             grid_options:
-              columns: 6
+              columns: 12
             tap_action:
               action: url
               url_path: https://192.168.10.131:8006
-          - type: tile
-            entity: binary_sensor.homelab_zot
-            name: Zot
-            icon: mdi:package-variant-closed
-            color: green
-            grid_options:
-              columns: 6
-            tap_action:
-              action: url
-              url_path: https://zot.home.cervant.net
       - type: grid
+        column_span: 3
         cards:
           - type: heading
-            heading: Hyperion
-            icon: mdi:server
-            tap_action:
-              action: url
-              url_path: https://grafana.home.cervant.net
+            heading: VMs
+            icon: mdi:monitor
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: hyperion-01
+            heading_style: subtitle
+            icon: mdi:kubernetes
+            badges:
+              - type: entity
+                entity: binary_sensor.hyperion_01_status
+                show_state: true
+                color: green
           - type: tile
             entity: sensor.homelab_cpu
             name: CPU
@@ -253,6 +223,448 @@ views:
                   - from: 85
                     color: "#db4437"
       - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: home-assistant
+            heading_style: subtitle
+            icon: mdi:home-assistant
+          - type: tile
+            entity: binary_sensor.homelab_home_assistant
+            name: Home Assistant
+            icon: mdi:home-assistant
+            color: green
+            grid_options:
+              columns: full
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: hermes-agent
+            heading_style: subtitle
+            icon: mdi:robot
+            badges:
+              - type: entity
+                entity: binary_sensor.hermes_agent_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.hermes_agent_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.hermes_agent_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: LXC
+            icon: mdi:cube-outline
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: lxc-core
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.lxc_core_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.lxc_core_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.lxc_core_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+          - type: tile
+            entity: binary_sensor.homelab_nginx_proxy_manager
+            name: Nginx Proxy Manager
+            icon: mdi:swap-horizontal-bold
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: http://192.168.10.120:81
+          - type: tile
+            entity: binary_sensor.homelab_npm_certificate
+            name: NPM certificate
+            icon: mdi:certificate
+            color: green
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.homelab_portainer
+            name: Portainer
+            icon: mdi:docker
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://portainer.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_dozzle
+            name: Dozzle
+            icon: mdi:text-box-search-outline
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://dozzle.home.cervant.net
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: lxc-apps
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.lxc_apps_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.lxc_apps_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.lxc_apps_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+          - type: tile
+            entity: binary_sensor.homelab_bentopdf
+            name: BentoPDF
+            icon: mdi:file-pdf-box
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://pdf.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_littlelink
+            name: LittleLink
+            icon: mdi:link-variant
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://links.home.cervant.net
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: lxc-auth
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.lxc_auth_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.lxc_auth_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.lxc_auth_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+          - type: tile
+            entity: binary_sensor.homelab_authentik
+            name: Authentik
+            icon: mdi:shield-account
+            color: green
+            grid_options:
+              columns: full
+            tap_action:
+              action: url
+              url_path: http://192.168.10.170:9000
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: pihole-01
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.pihole_01_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.pihole_01_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.pihole_01_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+          - type: tile
+            entity: binary_sensor.homelab_pi_hole
+            name: Pi-hole
+            icon: mdi:pi-hole
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://pihole.home.cervant.net/admin/
+          - type: tile
+            entity: binary_sensor.homelab_pi_hole_dns
+            name: Pi-hole DNS
+            icon: mdi:dns
+            color: green
+            grid_options:
+              columns: 6
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: github-runner-01
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.github_runner_01_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.github_runner_01_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.github_runner_01_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+      - type: grid
+        background: true
+        cards:
+          - type: heading
+            heading: aldagin-playground
+            heading_style: subtitle
+            icon: mdi:cube-outline
+            badges:
+              - type: entity
+                entity: binary_sensor.aldagin_playground_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.aldagin_playground_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.aldagin_playground_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
+      - type: grid
+        column_span: 3
+        background: true
         cards:
           - type: heading
             heading: Kubernetes
@@ -260,31 +672,99 @@ views:
             tap_action:
               action: url
               url_path: https://argocd.home.cervant.net
+          - type: heading
+            heading: Health
+            heading_style: subtitle
+            icon: mdi:heart-pulse
           - type: tile
             entity: sensor.homelab_pods_not_running
             name: Pods not running
             color: blue
             vertical: true
             grid_options:
-              columns: 6
+              columns: 9
           - type: tile
             entity: sensor.homelab_apps_unhealthy
             name: Apps unhealthy
             color: pink
             vertical: true
             grid_options:
-              columns: 6
+              columns: 9
           - type: tile
             entity: sensor.homelab_apps_out_of_sync
             name: Apps out of sync
             color: amber
             vertical: true
             grid_options:
-              columns: 6
+              columns: 9
           - type: tile
             entity: sensor.homelab_certificate_expiry
             name: Certificate expiry
             color: green
             vertical: true
             grid_options:
+              columns: 9
+          - type: heading
+            heading: Services
+            heading_style: subtitle
+            icon: mdi:apps
+          - type: tile
+            entity: binary_sensor.homelab_argocd
+            name: ArgoCD
+            icon: mdi:source-branch-sync
+            color: green
+            grid_options:
               columns: 6
+            tap_action:
+              action: url
+              url_path: https://argocd.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_docs
+            name: Docs
+            icon: mdi:book-open-variant
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://docs.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_grafana
+            name: Grafana
+            icon: mdi:chart-areaspline
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://grafana.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_infisical
+            name: Infisical
+            icon: mdi:key-variant
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://infisical.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_pocket_id
+            name: Pocket ID
+            icon: mdi:account-key
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://pocket.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_zot
+            name: Zot
+            icon: mdi:package-variant-closed
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://zot.home.cervant.net

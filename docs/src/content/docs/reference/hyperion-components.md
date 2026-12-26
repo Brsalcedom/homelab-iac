@@ -33,7 +33,7 @@ Defined under `kubernetes/applications/argocd/`.
 | Docs | `homelab-docs` (this wiki) | ✅ |
 | Metrics and dashboards | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack): Prometheus, Grafana with Pocket ID, node-exporter, kube-state-metrics. No Alertmanager yet | ✅ |
 | Logs | [Loki](https://grafana.com/oss/loki/) single binary, fed by [Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) | ✅ |
-| Uptime probes | [blackbox_exporter](https://github.com/prometheus/blackbox_exporter) | ✅ |
+| Uptime probes | [blackbox_exporter](https://github.com/prometheus/blackbox_exporter), for the apps on Kubernetes | ✅ |
 | Storage | [Rook + Ceph](https://rook.io) | 🔜 |
 
 ## Shared resources

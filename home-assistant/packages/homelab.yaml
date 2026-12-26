@@ -1,9 +1,11 @@
-# Homelab status, read from Prometheus on Hyperion.
+# Homelab status: Kubernetes from Prometheus on Hyperion, everything else from
+# Gatus on lxc-apps. CPU, memory and status of each machine come from the
+# Proxmox VE integration, which is set up in the Home Assistant UI.
 # Copy to /config/packages/homelab.yaml in Home Assistant.
-# `target` is the name of the probe in blackbox-exporter/values.yaml.
 
 rest:
-  # One request returns every probe.
+  # Apps on Kubernetes. One request returns every probe; `target` is its name in
+  # blackbox-exporter/values.yaml.
   - resource: https://prometheus.home.cervant.net/api/v1/query
     params:
       query: probe_success
@@ -25,41 +27,87 @@ rest:
         device_class: connectivity
         availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'grafana') | list | count > 0 }}"
         value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'grafana') | map(attribute='value.1') | first == '1' }}"
-      - name: Homelab Home Assistant
-        unique_id: homelab_probe_home_assistant
-        device_class: connectivity
-        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'home-assistant') | list | count > 0 }}"
-        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'home-assistant') | map(attribute='value.1') | first == '1' }}"
       - name: Homelab Infisical
         unique_id: homelab_probe_infisical
         device_class: connectivity
         availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'infisical') | list | count > 0 }}"
         value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'infisical') | map(attribute='value.1') | first == '1' }}"
-      - name: Homelab Pi-hole
-        unique_id: homelab_probe_pihole
-        device_class: connectivity
-        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole') | list | count > 0 }}"
-        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole') | map(attribute='value.1') | first == '1' }}"
-      - name: Homelab Pi-hole DNS
-        unique_id: homelab_probe_pihole_dns
-        device_class: connectivity
-        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole-dns') | list | count > 0 }}"
-        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole-dns') | map(attribute='value.1') | first == '1' }}"
       - name: Homelab Pocket ID
         unique_id: homelab_probe_pocket_id
         device_class: connectivity
         availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pocket-id') | list | count > 0 }}"
         value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pocket-id') | map(attribute='value.1') | first == '1' }}"
-      - name: Homelab Proxmox
-        unique_id: homelab_probe_proxmox
-        device_class: connectivity
-        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'proxmox') | list | count > 0 }}"
-        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'proxmox') | map(attribute='value.1') | first == '1' }}"
       - name: Homelab Zot
         unique_id: homelab_probe_zot
         device_class: connectivity
         availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'zot') | list | count > 0 }}"
         value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'zot') | map(attribute='value.1') | first == '1' }}"
+
+  # Apps on LXC containers and VMs. `key` is <group>_<name> of the endpoint in
+  # docker/compose/lxc-apps/gatus/config.yaml. Read by IP, so it still works
+  # when Nginx Proxy Manager or Pi-hole are down.
+  - resource: http://192.168.10.121:8081/api/v1/endpoints/statuses
+    params:
+      page: 1
+      pageSize: 1 # only the latest result
+    scan_interval: 60
+    timeout: 15
+    binary_sensor:
+      - name: Homelab Proxmox
+        unique_id: homelab_probe_proxmox
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'prox-01_proxmox') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'prox-01_proxmox') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Home Assistant
+        unique_id: homelab_probe_home_assistant
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'home-assistant_home-assistant') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'home-assistant_home-assistant') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Nginx Proxy Manager
+        unique_id: homelab_probe_nginx_proxy_manager
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_nginx-proxy-manager') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_nginx-proxy-manager') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab NPM certificate
+        unique_id: homelab_probe_npm_certificate
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_npm-certificate') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_npm-certificate') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Portainer
+        unique_id: homelab_probe_portainer
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_portainer') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_portainer') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Dozzle
+        unique_id: homelab_probe_dozzle
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_dozzle') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_dozzle') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab BentoPDF
+        unique_id: homelab_probe_bentopdf
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_bentopdf') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_bentopdf') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab LittleLink
+        unique_id: homelab_probe_littlelink
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_littlelink') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_littlelink') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Authentik
+        unique_id: homelab_probe_authentik
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-auth_authentik') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-auth_authentik') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Pi-hole
+        unique_id: homelab_probe_pihole
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'pihole-01_pi-hole') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'pihole-01_pi-hole') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Pi-hole DNS
+        unique_id: homelab_probe_pihole_dns
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'pihole-01_pi-hole-dns') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'pihole-01_pi-hole-dns') | map(attribute='results.0.success') | select('defined') | first }}"
 
   # Same queries as the Homelab Overview dashboard in Grafana, joined into one
   # request. label_replace names each result so the sensors can pick theirs.
@@ -71,8 +119,6 @@ rest:
         label_replace(100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)), "metric", "memory", "", "")
         or
         label_replace(100 * (1 - sum(node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"}) / sum(node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"})), "metric", "disk", "", "")
-        or
-        label_replace(count(probe_success == 0) or vector(0), "metric", "services_down", "", "")
         or
         label_replace(sum(kube_pod_status_phase{phase=~"Pending|Failed|Unknown"}), "metric", "pods_not_running", "", "")
         or
@@ -105,12 +151,6 @@ rest:
         unit_of_measurement: "%"
         availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'disk') | list | count > 0 }}"
         value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'disk') | map(attribute='value.1') | first | float | round(0) | int }}"
-      - name: Homelab Services down
-        unique_id: homelab_services_down
-        icon: mdi:server-network-off
-        state_class: measurement
-        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'services_down') | list | count > 0 }}"
-        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'services_down') | map(attribute='value.1') | first | float | round(0) | int }}"
       - name: Homelab Pods not running
         unique_id: homelab_pods_not_running
         icon: mdi:kubernetes

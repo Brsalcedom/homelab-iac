@@ -12,7 +12,7 @@ Monitoring runs on Hyperion, in the `monitoring` namespace, as four ArgoCD apps:
 | `kube-prometheus-stack` | Prometheus, Grafana, Prometheus Operator, node-exporter, kube-state-metrics | `kube-prometheus-stack/values.yaml`, plus `manifests/` with the `HTTPRoute` and the `InfisicalSecret` |
 | `loki` | Loki, single binary | `loki/values.yaml` |
 | `alloy` | Alloy DaemonSet that ships pod logs and cluster events to Loki | `alloy/values.yaml` |
-| `blackbox-exporter` | HTTP and DNS probes | `blackbox-exporter/values.yaml` |
+| `blackbox-exporter` | HTTP probes of the apps on Kubernetes | `blackbox-exporter/values.yaml` |
 
 Grafana is at `https://grafana.home.cervant.net`. Loki isn't exposed, and Prometheus only answers instant queries at `prometheus.home.cervant.net/api/v1/query`, for [Home Assistant](/how-to/use-home-assistant/). Query them from Grafana's **Explore**, or port-forward:
 
@@ -108,6 +108,8 @@ ArgoCD is installed by OpenTofu before the Prometheus Operator CRDs exist, so it
 
 ## Add an uptime probe
 
+blackbox_exporter only checks apps on Kubernetes. Apps on LXC containers and VMs are checked by Gatus on `lxc-apps`, so their status doesn't depend on Hyperion: see [Add a service](/how-to/use-home-assistant/#add-a-service).
+
 Add an entry to `serviceMonitor.targets` in `blackbox-exporter/values.yaml`:
 
 ```yaml
@@ -115,11 +117,7 @@ Add an entry to `serviceMonitor.targets` in `blackbox-exporter/values.yaml`:
   url: https://my-app.home.cervant.net
 ```
 
-| Module | Checks |
-|--------|--------|
-| `http_2xx` (default) | 2xx response, following redirects, with a valid certificate |
-| `http_2xx_insecure` | The same without verifying the certificate, for self-signed ones such as Proxmox |
-| `dns_home` | The target DNS server resolves `hyperion-01.home.cervant.net` to `192.168.10.201` |
+The `http_2xx` module expects a 2xx response, following redirects, with a valid certificate.
 
 `probe_success` is `1` while a target is up, and `probe_ssl_earliest_cert_expiry` holds its certificate's expiry. The Blackbox Exporter dashboard shows both.
 

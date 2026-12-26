@@ -12,7 +12,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | Host | IP | ID | Runs | Deployed by |
 |------|----|----|------|-------------|
 | `lxc-core` | `192.168.10.120` | 120 | Nginx Proxy Manager, cloudflared, Dozzle, Portainer | `Deploy :: LXC core`, on push to `main` |
-| `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
+| `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Gatus, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
 | `lxc-auth` | `192.168.10.170` | 170 | Authentik | `Bootstrap :: LXC auth`, manual |
 | `pihole-01` | `192.168.10.150` | 150 | Pi-hole, installed natively without Docker | Records only: `Pi-hole :: DNS records` |
 | `github-runner-01` | `192.168.10.111` | 111 | GitHub Actions self-hosted runner | Manual, see [Set up the GitHub self-hosted runner](/how-to/setup-github-runner/) |
@@ -29,6 +29,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | Portainer | `lxc-core` | not published | `portainer.home.cervant.net` → `https://portainer:9443` |
 | LittleLink | `lxc-apps` | `8190` | `links.home.cervant.net` → `http://192.168.10.121:8190`; public at `links.cervant.net` through the Cloudflare tunnel |
 | BentoPDF | `lxc-apps` | `8080` | `pdf.home.cervant.net` → `http://192.168.10.121:8080` |
+| Gatus | `lxc-apps` | `8081` | `status.home.cervant.net` → `http://192.168.10.121:8081`; Home Assistant reads it by IP |
 | Dozzle agent | `lxc-apps` | `7007` | Dozzle on `lxc-core` |
 | Portainer agent | `lxc-apps` | `9001` | Portainer on `lxc-core` |
 | Authentik | `lxc-auth` | `9000`, `9443` | |
@@ -51,6 +52,7 @@ Compose prefixes volume names with the project name (`name:` in `compose.yaml`).
 | `core_portainer_data` | Portainer users, settings and environments | Yes |
 | `core_dozzle_data` | Dozzle settings | No |
 | `apps_dozzle_agent_data` | Dozzle agent state | No |
+| `apps_gatus_data` | Gatus check history | No |
 
 ## Secrets
 
@@ -67,6 +69,7 @@ The deploy workflow reads them from Bitwarden Secrets Manager and writes them to
 | Path | Content |
 |------|---------|
 | `/opt/<name>/compose/compose.yaml` | Copy of `docker/compose/lxc-<name>/compose.yaml`, replaced on every deploy |
+| `/opt/apps/compose/gatus/` | Gatus configuration, from `docker/compose/lxc-apps/gatus/` |
 | `/opt/<name>/compose/.env` | Secrets for the stack, rewritten on every deploy |
 
 `<name>` is `core` or `apps`. Changes made by hand under `/opt/<name>/compose` are lost on the next deploy.

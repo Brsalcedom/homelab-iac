@@ -1,0 +1,83 @@
+# Status of everything that doesn't run on Kubernetes, which blackbox-exporter
+# covers. `group` is the machine an app runs on. Home Assistant picks each
+# endpoint by its key, <group>_<name> in lowercase with dashes for spaces
+# (lxc-core_nginx-proxy-manager), so renaming one here means renaming it in
+# home-assistant/packages/homelab.yaml too.
+
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+ui:
+  title: Homelab status
+  header: Homelab status
+
+x-defaults: &defaults
+  interval: 60s
+  conditions:
+    - "[STATUS] == 200"
+
+endpoints:
+  - <<: *defaults
+    name: Proxmox
+    group: prox-01
+    url: https://prox-01.home.cervant.net:8006
+
+  - <<: *defaults
+    name: Home Assistant
+    group: home-assistant
+    url: https://ha.home.cervant.net
+
+  # By IP, so it is told apart from the services behind it.
+  - <<: *defaults
+    name: Nginx Proxy Manager
+    group: lxc-core
+    url: http://192.168.10.120:81
+  # The *.home.cervant.net certificate Nginx Proxy Manager serves. Renewed by
+  # Let's Encrypt 30 days before it expires; 14 days left means that failed.
+  - name: NPM certificate
+    group: lxc-core
+    url: https://npm.home.cervant.net
+    interval: 1h
+    conditions:
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+  - <<: *defaults
+    name: Portainer
+    group: lxc-core
+    url: https://portainer.home.cervant.net/api/system/status
+  - <<: *defaults
+    name: Dozzle
+    group: lxc-core
+    url: https://dozzle.home.cervant.net/healthcheck
+
+  - <<: *defaults
+    name: BentoPDF
+    group: lxc-apps
+    url: https://pdf.home.cervant.net
+  - <<: *defaults
+    name: LittleLink
+    group: lxc-apps
+    url: https://links.home.cervant.net
+
+  - name: Authentik
+    group: lxc-auth
+    url: http://192.168.10.170:9000/-/health/live/
+    interval: 60s
+    conditions:
+      - "[STATUS] == any(200, 204)" # depends on the version
+
+  - <<: *defaults
+    name: Pi-hole
+    group: pihole-01
+    url: https://pihole.home.cervant.net/admin/
+  # Pi-hole answers for home.cervant.net with the right address.
+  - name: Pi-hole DNS
+    group: pihole-01
+    url: 192.168.10.150
+    interval: 60s
+    dns:
+      query-name: hyperion-01.home.cervant.net
+      query-type: A
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+      - "[BODY] == 192.168.10.201"

@@ -29,6 +29,7 @@ domains:
         - portainer
         - links
         - ha
+        - status
       hyperion-01: # Cilium Gateway
         - argocd
         - docs

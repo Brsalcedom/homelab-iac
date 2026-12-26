@@ -1,5 +1,6 @@
-# Uptime, latency and certificate expiry for the homelab endpoints. Each entry
-# in serviceMonitor.targets becomes a ServiceMonitor that Prometheus scrapes
+# Uptime, latency and certificate expiry for the apps on Kubernetes. Everything
+# else is checked by Gatus (docker/compose/lxc-apps/gatus). Each entry in
+# serviceMonitor.targets becomes a ServiceMonitor that Prometheus scrapes
 # through /probe.
 
 config:
@@ -11,28 +12,6 @@ config:
         valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
         follow_redirects: true
         preferred_ip_protocol: "ip4"
-    # Proxmox serves its own self-signed certificate.
-    http_2xx_insecure:
-      prober: http
-      timeout: 5s
-      http:
-        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
-        follow_redirects: true
-        preferred_ip_protocol: "ip4"
-        tls_config:
-          insecure_skip_verify: true
-    # Pi-hole answers for home.cervant.net with the right address.
-    dns_home:
-      prober: dns
-      timeout: 5s
-      dns:
-        query_name: hyperion-01.home.cervant.net
-        query_type: A
-        preferred_ip_protocol: "ip4"
-        valid_rcodes: ["NOERROR"]
-        validate_answer_rrs:
-          fail_if_none_matches_regexp:
-            - ".*\\s192\\.168\\.10\\.201$"
 
 serviceMonitor:
   enabled: true
@@ -52,16 +31,6 @@ serviceMonitor:
       url: https://zot.home.cervant.net
     - name: grafana
       url: https://grafana.home.cervant.net/api/health
-    - name: pihole
-      url: https://pihole.home.cervant.net/admin/
-    - name: home-assistant
-      url: https://ha.home.cervant.net
-    - name: proxmox
-      url: https://192.168.10.131:8006
-      module: http_2xx_insecure
-    - name: pihole-dns
-      url: 192.168.10.150:53
-      module: dns_home
 
 resources:
   requests:

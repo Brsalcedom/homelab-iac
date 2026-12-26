@@ -48,6 +48,10 @@ pveum role modify Terraform --privs "<full list>"
 
 In the web UI, tokens are under **Datacenter → Permissions → API Tokens**.
 
+## Home Assistant
+
+Home Assistant reads the status of the node and its guests as `homeassistant@pve`, with the built-in read-only role `PVEAuditor` on `/`. See [Show the homelab status in Home Assistant](/how-to/use-home-assistant/#set-up).
+
 ## SSH access
 
 The VM configuration also needs SSH access to the node as `root`, because the Proxmox API can't upload `snippets`. See [Environment variables](/reference/environment-variables/#proxmox-vms).

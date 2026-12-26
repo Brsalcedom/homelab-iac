@@ -20,8 +20,8 @@ domains:
     # CNAME records, grouped by target: target -> [aliases]
     cnames:
       lxc-core:
-        - npm
-      npm: # Nginx Proxy Manager on lxc-core
+        - traefik
+      traefik: # Reverse proxy on lxc-core
         - pihole
         - pdf
         - nas
@@ -42,5 +42,5 @@ domains:
   # Everything related to Cronos, the experimental cluster.
   lab.cervant.net:
     cnames:
-      npm.home.cervant.net.: # Nginx Proxy Manager on lxc-core
+      traefik.home.cervant.net.: # Reverse proxy on lxc-core
         - git

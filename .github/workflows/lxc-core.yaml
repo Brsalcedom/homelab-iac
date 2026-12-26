@@ -6,6 +6,7 @@ on:
       - "docker/compose/lxc-core/**"
       - ".github/tasks/lxc-compose-deploy.yml"
       - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/scripts/traefik-validate.sh"
       - ".github/workflows/lxc-core.yaml"
   push:
     branches: ["main"]
@@ -13,6 +14,7 @@ on:
       - "docker/compose/lxc-core/**"
       - ".github/tasks/lxc-compose-deploy.yml"
       - ".github/workflows/lxc-compose-deploy.yaml"
+      - ".github/scripts/traefik-validate.sh"
       - ".github/workflows/lxc-core.yaml"
   workflow_dispatch:
 
@@ -24,7 +26,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Traefik has no command to validate its configuration, and it starts even if
+  # a file in dynamic/ is broken: it just doesn't publish it. So start it and
+  # compare the routers it loaded with the ones in the files.
+  traefik:
+    name: "🧪 Traefik config"
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🧾 Checkout
+        uses: actions/checkout@v7
+
+      - name: ✅ Start Traefik and check its routers
+        run: bash .github/scripts/traefik-validate.sh docker/compose/lxc-core
+
   core:
+    needs: traefik
     uses: ./.github/workflows/lxc-compose-deploy.yaml
     with:
       lxc_name: lxc-core
@@ -33,5 +49,6 @@ jobs:
       env_secrets: |
         0c320936-194d-4bf9-a536-b5260143cf82 > TUNNEL_TOKEN
         4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
+        ef57c68e-c227-4ff8-8dbe-b32c014db0b0 > CF_DNS_API_TOKEN
     secrets:
       BW_TOKEN: ${{ secrets.BW_TOKEN }}

@@ -32,7 +32,7 @@ Put a service on `lxc-core` only if other services depend on it. Self-hosted app
    ```
 
    - **Image:** pin a version. Renovate only picks up files named `compose*.yaml`, which is why each host has a single file.
-   - **Ports:** on `lxc-core`, don't publish ports for services that are only reached through Nginx Proxy Manager. It forwards to the container name. On `lxc-apps`, publish the port: Nginx Proxy Manager runs on another host.
+   - **Ports:** on `lxc-core`, don't publish ports for services that are only reached through Traefik. It forwards to the container name. On `lxc-apps`, publish the port: Traefik runs on another host.
    - **Volumes:** prefer named volumes. On first start Docker fills an empty named volume with what the image has at that path. An empty bind mount hides it, which breaks images that ship their app in the volume path.
 
    - **Config files:** keep them next to `compose.yaml`, mount their directory, and add the label `homelab.deploy-id: ${DEPLOY_ID:-manual}`, as `gatus` does. Each deploy replaces the directory and Compose doesn't notice changes in mounted files; the label makes it recreate the container.
@@ -51,19 +51,25 @@ Put a service on `lxc-core` only if other services depend on it. Self-hosted app
 
 ## Publish it on `*.home.cervant.net`
 
-1. Add the name under `cnames.npm` in the `home.cervant.net` section of `pihole/records.yaml` (see [Manage internal DNS records](/how-to/manage-internal-dns/)).
-2. In Nginx Proxy Manager, add a proxy host:
+1. Add the name under `cnames.traefik` in the `home.cervant.net` section of `pihole/records.yaml` (see [Manage internal DNS records](/how-to/manage-internal-dns/)).
+2. In `docker/compose/lxc-core/traefik/dynamic/home.yaml`, add a router and a service:
 
-   | Field | Service on `lxc-core` | Service on `lxc-apps` |
-   |-------|-----------------------|-----------------------|
-   | Domain Names | `<name>.home.cervant.net` | `<name>.home.cervant.net` |
-   | Forward Hostname / IP | the Compose service name, e.g. `dozzle` | `192.168.10.121` |
-   | Forward Port | the container port | the published port |
-   | Scheme | what the container serves | what the container serves |
-   | Websockets Support | on for UIs that stream (Dozzle, Portainer) | same |
-   | SSL | the `*.home.cervant.net` certificate, Force SSL | same |
+   ```yaml
+   http:
+     routers:
+       myapp:
+         rule: Host(`myapp.home.cervant.net`)
+         service: myapp
+     services:
+       myapp:
+         loadBalancer:
+           servers:
+             - url: http://192.168.10.121:8085 # on lxc-core, http://<service>:<container port>
+   ```
 
-   Nginx Proxy Manager doesn't verify the backend's certificate, so a self-signed HTTPS backend works.
+   Names under `lab.cervant.net` go in `lab.yaml`. For an HTTPS backend with a self-signed certificate, add `serversTransport: self-signed` under `loadBalancer`, as `portainer` does. HTTPS, the certificate and WebSockets need nothing else.
+
+   On the pull request, the **Traefik config** job starts Traefik and fails if any host doesn't load. Once deployed, check it at `https://myapp.home.cervant.net` and in the dashboard, `https://traefik.home.cervant.net`.
 
 To publish it on the internet instead, add a public hostname to the Cloudflare tunnel in the Cloudflare dashboard. cloudflared runs on `lxc-core` and shares its Compose network, so it reaches services there by container name (`http://<service>:<port>`) and services on other hosts by IP and published port. Enable **No TLS Verify** for self-signed backends.
 
@@ -165,7 +171,10 @@ docker compose start <service>
 | Deploy fails with `Cannot reach <ip> over SSH` | The host is down or doesn't exist yet. After creating it, wait for the `Tofu :: Proxmox LXC` apply, then run the deploy by hand |
 | Deploy fails with `required variable ... is missing a value` | The secret isn't in the workflow's `env_secrets`, or its Bitwarden id is wrong |
 | A run stays **Queued** with no jobs while the runner is idle | GitHub didn't start it. Dispatch the workflow again; the stuck run can be ignored |
-| `502 Bad Gateway` from Nginx Proxy Manager | The proxy host forwards to `<host ip>:<port>` for a port that isn't published. On `lxc-core`, forward to the container name |
+| `502 Bad Gateway` from Traefik | The service points at `<host ip>:<port>` for a port that isn't published. On `lxc-core`, use the Compose service name |
+| `404 page not found` from Traefik | No router has that name. Check it in the dashboard |
+| Home Assistant answers `400 Bad Request` | The proxy's IP isn't in `trusted_proxies`, in its `configuration.yaml` |
+| Traefik serves `TRAEFIK DEFAULT CERT` | It couldn't get the certificate. Look for `ACME` in its log: usually the Cloudflare token |
 | Portainer: *"timed out for security purposes"* | `docker restart core-portainer-1`, then create the admin within 5 minutes |
 | Dozzle shows a host in red | Its agent isn't running or port `7007` isn't reachable from `lxc-core` |
 | A new host answers from `192.168.10.0/24` but not from other subnets | Another device may hold the IP, or the gateway still has its old ARP entry. Check from `prox-01` with `arping -c3 -I vmbr0 <ip>`: more than one MAC means a conflict |

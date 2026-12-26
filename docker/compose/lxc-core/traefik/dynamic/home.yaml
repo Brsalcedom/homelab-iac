@@ -1,0 +1,67 @@
+# *.home.cervant.net: what doesn't run on Kubernetes. Each name also needs its
+# record in pihole/records.yaml.
+#
+# Services on lxc-core are reached by their Compose name, the rest by IP and port.
+http:
+  routers:
+    traefik:
+      rule: Host(`traefik.home.cervant.net`)
+      service: api@internal
+    dozzle:
+      rule: Host(`dozzle.home.cervant.net`)
+      service: dozzle
+    ha:
+      rule: Host(`ha.home.cervant.net`)
+      service: ha
+    links:
+      rule: Host(`links.home.cervant.net`)
+      service: links
+    pdf:
+      rule: Host(`pdf.home.cervant.net`)
+      service: pdf
+    pihole:
+      rule: Host(`pihole.home.cervant.net`)
+      service: pihole
+    portainer:
+      rule: Host(`portainer.home.cervant.net`)
+      service: portainer
+    status:
+      rule: Host(`status.home.cervant.net`)
+      service: status
+
+  services:
+    dozzle:
+      loadBalancer:
+        servers:
+          - url: http://dozzle:8080
+    ha: # home-assistant VM
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.100:80
+    links: # lxc-apps
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.121:8190
+    pdf: # lxc-apps
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.121:8080
+    pihole: # pihole-01
+      loadBalancer:
+        serversTransport: self-signed
+        servers:
+          - url: https://192.168.10.150:443
+    portainer:
+      loadBalancer:
+        serversTransport: self-signed
+        servers:
+          - url: https://portainer:9443
+    status: # Gatus, on lxc-apps
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.121:8081
+
+  serversTransports:
+    # For HTTPS backends with their own self-signed certificate.
+    self-signed:
+      insecureSkipVerify: true

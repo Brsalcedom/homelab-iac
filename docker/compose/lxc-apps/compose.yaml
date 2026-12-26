@@ -9,7 +9,7 @@ services:
     image: ghcr.io/timothystewart6/littlelink-server:latest@sha256:daa43d34642a1dcd40ece134bc5ecd8be12bef77d67150f380597049456a27d4
     restart: unless-stopped
     ports:
-      - "8190:3000" # links.home.cervant.net (NPM) and links.cervant.net (Cloudflare tunnel)
+      - "8190:3000" # links.home.cervant.net (Traefik) and links.cervant.net (Cloudflare tunnel)
     security_opt:
       - no-new-privileges:true
     # The whole page is defined here: edit and merge to change it. Buttons in
@@ -55,7 +55,7 @@ services:
     image: ghcr.io/twin/gatus:v5.38.0
     restart: unless-stopped
     ports:
-      - "8081:8080" # status.home.cervant.net (NPM)
+      - "8081:8080" # status.home.cervant.net (Traefik)
     security_opt:
       - no-new-privileges:true
     labels:

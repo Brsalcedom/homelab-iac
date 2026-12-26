@@ -1,0 +1,13 @@
+# *.lab.cervant.net: everything related to Cronos, the experimental cluster.
+# Each name also needs its record in pihole/records.yaml.
+http:
+  routers:
+    git:
+      rule: Host(`git.lab.cervant.net`)
+      service: git
+
+  services:
+    git:
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.220:3000

@@ -1,0 +1,55 @@
+# Traefik static configuration: ports, certificates and logs. What is published
+# is in dynamic/, one file per domain.
+
+global:
+  checkNewVersion: false # Renovate does it
+  sendAnonymousUsage: false
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+  websecure:
+    address: ":443"
+    asDefault: true # routers use only this one; web just redirects
+    transport:
+      respondingTimeouts:
+        # Longest time to read a whole request. The default, 60s, cuts big uploads.
+        readTimeout: 10m
+    http:
+      # Every router here gets TLS with one of these two certificates.
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "*.home.cervant.net"
+          - main: "*.lab.cervant.net"
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: admin@cervant.net
+      storage: /acme/acme.json
+      dnsChallenge:
+        provider: cloudflare # token in CF_DNS_API_TOKEN
+        # Not Pi-hole: it answers these domains itself and would never see the
+        # challenge record in Cloudflare.
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+
+# Read-only, published by the traefik router in dynamic/home.yaml.
+api:
+  dashboard: true
+
+# Both go to the container log, so they are read in Dozzle.
+log:
+  level: INFO
+accessLog:
+  format: json

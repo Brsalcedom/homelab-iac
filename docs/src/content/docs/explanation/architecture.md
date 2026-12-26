@@ -32,7 +32,7 @@ The homelab is described declaratively in this repository and built in layers. E
 
 **Apps.** ArgoCD takes over from there. The root app-of-apps watches `kubernetes/applications/argocd`, so adding an app is a pull request.
 
-Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Nginx Proxy Manager, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`. `lxc-core` and `lxc-apps` are deployed from `docker/compose/` on every push to `main`, the same way ArgoCD deploys the cluster apps. See [LXC hosts](/reference/lxc-hosts/).
+Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Traefik, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`. `lxc-core` and `lxc-apps` are deployed from `docker/compose/` on every push to `main`, the same way ArgoCD deploys the cluster apps. See [LXC hosts](/reference/lxc-hosts/).
 
 Home Assistant runs on its own VM with Home Assistant OS, created outside OpenTofu, and shows the homelab status. Kubernetes is monitored by Prometheus on Hyperion and everything else by Gatus on `lxc-apps`, so one keeps working when the other is down. See [Show the homelab status in Home Assistant](/how-to/use-home-assistant/).
 
@@ -46,9 +46,9 @@ OpenTofu is good at creating things in order with explicit dependencies: Cilium 
 |-------|-----|
 | `192.168.10.0/24` | Server network: Proxmox guests, K3s nodes |
 | `192.168.10.1` | Gateway |
-| `192.168.10.120` | `lxc-core`: Nginx Proxy Manager for everything outside Kubernetes |
+| `192.168.10.120` | `lxc-core`: Traefik for everything outside Kubernetes |
 | `192.168.10.150` | Pi-hole (internal DNS) |
-| `*.home.cervant.net` | Internal services: Kubernetes apps through the Cilium Gateway on `hyperion-01`, the rest through Nginx Proxy Manager |
+| `*.home.cervant.net` | Internal services: Kubernetes apps through the Cilium Gateway on `hyperion-01`, the rest through Traefik |
 | `*.lab.cervant.net` | Everything related to Cronos, the experimental cluster |
 
 ## CI

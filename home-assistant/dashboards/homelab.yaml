@@ -22,12 +22,12 @@ views:
           {% if not has_value('sensor.homelab_cpu') %}⚠️ No data from Prometheus (Kubernetes)
 
           {% endif -%}
-          {% if not has_value('binary_sensor.homelab_nginx_proxy_manager') %}⚠️ No data from Gatus (LXC and VMs)
+          {% if not has_value('binary_sensor.homelab_traefik') %}⚠️ No data from Gatus (LXC and VMs)
 
           {% endif -%}
           {% if down -%}
           🔴 Down: **{{ down | join(', ') | replace('Homelab ', '') | replace('Proxmox', 'prox-01') }}**
-          {%- elif has_value('sensor.homelab_cpu') and has_value('binary_sensor.homelab_nginx_proxy_manager') -%}
+          {%- elif has_value('sensor.homelab_cpu') and has_value('binary_sensor.homelab_traefik') -%}
           🟢 All services up
           {%- endif %}
     # Only shown while there is something to look at.
@@ -380,18 +380,18 @@ views:
                   - from: 92
                     color: "#db4437"
           - type: tile
-            entity: binary_sensor.homelab_nginx_proxy_manager
-            name: Nginx Proxy Manager
+            entity: binary_sensor.homelab_traefik
+            name: Traefik
             icon: mdi:swap-horizontal-bold
             color: green
             grid_options:
               columns: 6
             tap_action:
               action: url
-              url_path: http://192.168.10.120:81
+              url_path: https://traefik.home.cervant.net
           - type: tile
-            entity: binary_sensor.homelab_npm_certificate
-            name: NPM certificate
+            entity: binary_sensor.homelab_traefik_certificate
+            name: Traefik certificate
             icon: mdi:certificate
             color: green
             grid_options:

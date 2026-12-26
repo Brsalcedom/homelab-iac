@@ -5,7 +5,7 @@ sidebar:
   order: 14
 ---
 
-Home Assistant runs on its own VM with Home Assistant OS on `prox-01`, created outside OpenTofu, and is reached at `https://ha.home.cervant.net` through Nginx Proxy Manager. Its dashboard joins three sources, one per domain:
+Home Assistant runs on its own VM with Home Assistant OS on `prox-01`, created outside OpenTofu, and is reached at `https://ha.home.cervant.net` through Traefik. Its dashboard joins three sources, one per domain:
 
 | Source | Covers | How Home Assistant reads it |
 |--------|--------|-----------------------------|
@@ -29,7 +29,7 @@ Nothing deploys these files: copy them again after changing them.
 
 ## Access to Gatus
 
-Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.home.cervant.net` through Nginx Proxy Manager. Home Assistant reads it by IP, so it still works when Nginx Proxy Manager or Pi-hole are down.
+Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.home.cervant.net` through Traefik. Home Assistant reads it by IP, so it still works when Traefik or Pi-hole are down.
 
 ## Set up
 
@@ -100,7 +100,7 @@ Away from home the widget only updates if the phone can reach `ha.home.cervant.n
 1. Add the check:
    - **On Kubernetes:** a target in `blackbox-exporter/values.yaml`. See [Add an uptime probe](/how-to/use-monitoring/#add-an-uptime-probe).
    - **On an LXC container or a VM:** an endpoint in `docker/compose/lxc-apps/gatus/config.yaml`, with the machine as its `group`.
-2. In `packages/homelab.yaml`, copy a `binary_sensor` of the same source. Change its `name`, `unique_id`, and in both templates the `metric.target` (Prometheus) or the `key` (Gatus). The key is `<group>_<name>` in lowercase, with dashes for spaces: `lxc-core_nginx-proxy-manager`.
+2. In `packages/homelab.yaml`, copy a `binary_sensor` of the same source. Change its `name`, `unique_id`, and in both templates the `metric.target` (Prometheus) or the `key` (Gatus). The key is `<group>_<name>` in lowercase, with dashes for spaces: `lxc-core_traefik-certificate`.
 3. In `dashboards/homelab.yaml`, copy a `tile` in the card of its machine, or in **Kubernetes → Services**, and change its entity, name, icon and URL. Add it to its group too, under `services` in `widgets/homelab.j2`.
 
 In a Gatus condition, use `[STATUS] == 200` or `any(200, 204)`, not `[STATUS] < 300`: when the connection fails the status is `0`, so the endpoint would show as up.
@@ -123,7 +123,7 @@ The sensors are only created after the first successful query, and Home Assistan
 | `Entity not found` on every sensor, with no `rest` errors in the logs | The package isn't loaded: check `packages` in `configuration.yaml` and the path of `homelab.yaml` |
 | The Kubernetes sensors are `unavailable` | Home Assistant can't reach Prometheus. Check that Hyperion is up |
 | The LXC and VM app sensors are `unavailable` | Home Assistant can't reach Gatus. Check `docker logs apps-gatus-1` on `lxc-apps` |
-| Every app behind Nginx Proxy Manager is down | Nginx Proxy Manager or Pi-hole is: Gatus reaches those apps through their domain |
+| Every app behind Traefik is down | Traefik or Pi-hole is: Gatus reaches those apps through their domain |
 | CPU, memory or status of a machine says `Entity not found` | The Proxmox VE integration isn't set up, or it gave the entity another name: look the machine up in **Settings → Devices & services → Proxmox VE** |
 | One service is `unavailable` | Prometheus has no `probe_success` for that `target`, or Gatus no endpoint with that `key` |
 

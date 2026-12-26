@@ -45,7 +45,7 @@ rest:
 
   # Apps on LXC containers and VMs. `key` is <group>_<name> of the endpoint in
   # docker/compose/lxc-apps/gatus/config.yaml. Read by IP, so it still works
-  # when Nginx Proxy Manager or Pi-hole are down.
+  # when Traefik or Pi-hole are down.
   - resource: http://192.168.10.121:8081/api/v1/endpoints/statuses
     params:
       page: 1
@@ -63,16 +63,16 @@ rest:
         device_class: connectivity
         availability: "{{ value_json | selectattr('key', 'eq', 'home-assistant_home-assistant') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
         value_template: "{{ value_json | selectattr('key', 'eq', 'home-assistant_home-assistant') | map(attribute='results.0.success') | select('defined') | first }}"
-      - name: Homelab Nginx Proxy Manager
-        unique_id: homelab_probe_nginx_proxy_manager
+      - name: Homelab Traefik
+        unique_id: homelab_probe_traefik
         device_class: connectivity
-        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_nginx-proxy-manager') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
-        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_nginx-proxy-manager') | map(attribute='results.0.success') | select('defined') | first }}"
-      - name: Homelab NPM certificate
-        unique_id: homelab_probe_npm_certificate
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_traefik') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_traefik') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Traefik certificate
+        unique_id: homelab_probe_traefik_certificate
         device_class: connectivity
-        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_npm-certificate') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
-        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_npm-certificate') | map(attribute='results.0.success') | select('defined') | first }}"
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-core_traefik-certificate') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-core_traefik-certificate') | map(attribute='results.0.success') | select('defined') | first }}"
       - name: Homelab Portainer
         unique_id: homelab_probe_portainer
         device_class: connectivity

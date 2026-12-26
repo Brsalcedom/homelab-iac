@@ -11,7 +11,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 
 | Host | IP | ID | Runs | Deployed by |
 |------|----|----|------|-------------|
-| `lxc-core` | `192.168.10.120` | 120 | Nginx Proxy Manager, cloudflared, Dozzle, Portainer | `Deploy :: LXC core`, on push to `main` |
+| `lxc-core` | `192.168.10.120` | 120 | Traefik, cloudflared, Dozzle, Portainer | `Deploy :: LXC core`, on push to `main` |
 | `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Gatus, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
 | `lxc-auth` | `192.168.10.170` | 170 | Authentik | `Bootstrap :: LXC auth`, manual |
 | `pihole-01` | `192.168.10.150` | 150 | Pi-hole, installed natively without Docker | Records only: `Pi-hole :: DNS records` |
@@ -23,7 +23,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 
 | Service | Host | Port on the host | Reached at |
 |---------|------|------------------|------------|
-| Nginx Proxy Manager | `lxc-core` | `80`, `443`; admin UI on `81` | Every name that points at `npm` in `pihole/records.yaml` |
+| Traefik | `lxc-core` | `80`, `443` | Every name that points at `traefik` in `pihole/records.yaml`; its dashboard at `traefik.home.cervant.net` |
 | cloudflared | `lxc-core` | none | Outbound only. Tunnel routes are set in the Cloudflare dashboard |
 | Dozzle | `lxc-core` | not published | `dozzle.home.cervant.net` → `http://dozzle:8080` |
 | Portainer | `lxc-core` | not published | `portainer.home.cervant.net` → `https://portainer:9443` |
@@ -34,7 +34,9 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | Portainer agent | `lxc-apps` | `9001` | Portainer on `lxc-core` |
 | Authentik | `lxc-auth` | `9000`, `9443` | |
 
-The `→` column is the forward target of the proxy host in Nginx Proxy Manager. Services on `lxc-core` are reached by container name, because Nginx Proxy Manager shares the Compose network with them. Services on other hosts are reached by IP and published port.
+The `→` column is the address Traefik forwards to. Services on `lxc-core` are reached by container name, because Traefik shares the Compose network with them. Services on other hosts are reached by IP and published port.
+
+Traefik reads its hosts from `docker/compose/lxc-core/traefik/dynamic/`. It gets the `*.home.cervant.net` and `*.lab.cervant.net` certificates from Let's Encrypt through a DNS record in Cloudflare. Its dashboard shows every host and whether it loaded, has no login, and can't change anything. Its access log is in Dozzle.
 
 Dozzle and Portainer run once, on `lxc-core`, and see the other hosts through agents:
 
@@ -47,8 +49,7 @@ Compose prefixes volume names with the project name (`name:` in `compose.yaml`).
 
 | Volume | Holds | Back up |
 |--------|-------|---------|
-| `core_npm_data` | Nginx Proxy Manager database and proxy hosts | Yes |
-| `core_npm_letsencrypt` | Nginx Proxy Manager certificates | Yes |
+| `core_traefik_acme` | Traefik certificates | No, it requests them again |
 | `core_portainer_data` | Portainer users, settings and environments | Yes |
 | `core_dozzle_data` | Dozzle settings | No |
 | `apps_dozzle_agent_data` | Dozzle agent state | No |
@@ -61,6 +62,7 @@ The deploy workflow reads them from Bitwarden Secrets Manager and writes them to
 | Variable | Used by | Listed in |
 |----------|---------|-----------|
 | `TUNNEL_TOKEN` | cloudflared | `lxc-core.yaml` |
+| `CF_DNS_API_TOKEN` | Traefik, for the certificates. Same Bitwarden secret as `CLOUDFLARE_API_TOKEN` in [Hyperion](/reference/environment-variables/#hyperion) | `lxc-core.yaml` |
 | `PORTAINER_AGENT_SECRET` | Portainer (`lxc-core`) and Portainer agent (`lxc-apps`) | `lxc-core.yaml`, `lxc-apps.yaml` |
 | `LXC_SSH_PRIVATE_KEY` | The deploy job, to reach the host over SSH | `lxc-compose-deploy.yaml` |
 
@@ -69,6 +71,7 @@ The deploy workflow reads them from Bitwarden Secrets Manager and writes them to
 | Path | Content |
 |------|---------|
 | `/opt/<name>/compose/compose.yaml` | Copy of `docker/compose/lxc-<name>/compose.yaml`, replaced on every deploy |
+| `/opt/core/compose/traefik/` | Traefik configuration, from `docker/compose/lxc-core/traefik/` |
 | `/opt/apps/compose/gatus/` | Gatus configuration, from `docker/compose/lxc-apps/gatus/` |
 | `/opt/<name>/compose/.env` | Secrets for the stack, rewritten on every deploy |
 

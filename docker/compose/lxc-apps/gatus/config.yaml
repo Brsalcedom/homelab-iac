@@ -1,7 +1,7 @@
 # Status of everything that doesn't run on Kubernetes, which blackbox-exporter
 # covers. `group` is the machine an app runs on. Home Assistant picks each
 # endpoint by its key, <group>_<name> in lowercase with dashes for spaces
-# (lxc-core_nginx-proxy-manager), so renaming one here means renaming it in
+# (lxc-core_traefik), so renaming one here means renaming it in
 # home-assistant/packages/homelab.yaml too.
 
 storage:
@@ -28,16 +28,21 @@ endpoints:
     group: home-assistant
     url: https://ha.home.cervant.net
 
-  # By IP, so it is told apart from the services behind it.
-  - <<: *defaults
-    name: Nginx Proxy Manager
+  # By IP, so it is told apart from the services behind it. Port 80 only
+  # redirects to HTTPS.
+  - name: Traefik
     group: lxc-core
-    url: http://192.168.10.120:81
-  # The *.home.cervant.net certificate Nginx Proxy Manager serves. Renewed by
-  # Let's Encrypt 30 days before it expires; 14 days left means that failed.
-  - name: NPM certificate
+    url: http://192.168.10.120
+    interval: 60s
+    client:
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 301"
+  # The *.home.cervant.net certificate Traefik serves. Renewed 30 days before it
+  # expires; 14 days left means that failed.
+  - name: Traefik certificate
     group: lxc-core
-    url: https://npm.home.cervant.net
+    url: https://traefik.home.cervant.net
     interval: 1h
     conditions:
       - "[CERTIFICATE_EXPIRATION] > 336h"

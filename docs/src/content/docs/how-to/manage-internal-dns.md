@@ -36,11 +36,11 @@ domains:
         - docs
   lab.cervant.net:
     cnames:
-      npm.home.cervant.net.:
+      traefik.home.cervant.net.:
         - git
 ```
 
-Names and CNAME targets are relative to the domain of their section. A name that ends in a dot is absolute and is used as is: above, `git.lab.cervant.net` points at `npm.home.cervant.net`, in the other domain.
+Names and CNAME targets are relative to the domain of their section. A name that ends in a dot is absolute and is used as is: above, `git.lab.cervant.net` points at `traefik.home.cervant.net`, in the other domain.
 
 Each CNAME target must be defined in the file, as a host or as another alias, in any domain: dnsmasq only follows a CNAME whose target it knows locally, so every chain has to end at a host.
 
@@ -49,7 +49,7 @@ To add a domain, add a section under `domains`. Pi-hole then answers for all of 
 ## Add a record
 
 - **App on Hyperion:** add its name under `cnames.hyperion-01` in `home.cervant.net`, the node that answers for the Cilium Gateway.
-- **Service behind Nginx Proxy Manager on `lxc-core`:** add its name under `cnames.npm` in `home.cervant.net`, or under `cnames."npm.home.cervant.net."` in `lab.cervant.net`, then create its proxy host (see [Run services on LXC hosts](/how-to/run-services-on-lxc-hosts/#publish-it-on-homecervantnet)).
+- **Service behind Traefik on `lxc-core`:** add its name under `cnames.traefik` in `home.cervant.net`, or under `cnames."traefik.home.cervant.net."` in `lab.cervant.net`, then add its host to Traefik (see [Run services on LXC hosts](/how-to/run-services-on-lxc-hosts/#publish-it-on-homecervantnet)).
 - **New machine:** add it under `hosts` in `home.cervant.net` with its IP.
 
 Open a pull request: the **Diff** job writes the changes to the job summary. Merge to apply.

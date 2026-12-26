@@ -26,7 +26,7 @@ The repository is public, so anyone signed in to GitHub can download the `tfplan
 
 `Pi-hole :: DNS records` validates `pihole/records.yaml`, then shows the diff against Pi-hole on pull requests and applies it on `main` (see [Manage internal DNS records](/how-to/manage-internal-dns/)). The self-hosted job is skipped for pull requests from forks.
 
-The `Deploy :: LXC` workflows call the reusable `lxc-compose-deploy.yaml`: **Validate** runs `docker compose config` on the stack, and **Deploy** (not on pull requests) installs Docker on the host if missing, syncs `docker/compose/lxc-<name>/` to `/opt/<name>/compose` and runs `docker compose up -d --remove-orphans`. They also run when the reusable workflow or `.github/tasks/lxc-compose-deploy.yml` change.
+The `Deploy :: LXC` workflows call the reusable `lxc-compose-deploy.yaml`: **Validate** runs `docker compose config` on the stack, and **Deploy** (not on pull requests) installs Docker on the host if missing, syncs `docker/compose/lxc-<name>/` to `/opt/<name>/compose` and runs `docker compose up -d --remove-orphans`. On `lxc-core`, the **Traefik config** job runs first: it starts Traefik and checks that it loads every host in `traefik/dynamic/`. They also run when the reusable workflow or `.github/tasks/lxc-compose-deploy.yml` change.
 
 `Tofu :: k8s hyperion` also runs the bootstrap task before planning. Changes to `.github/tasks/` or to `kubernetes/applications/` don't trigger it; run it by hand when the bootstrap secrets need to be applied again.
 

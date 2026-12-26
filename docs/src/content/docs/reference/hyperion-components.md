@@ -61,6 +61,7 @@ Defined under `kubernetes/applications/argocd/`.
 | `https://docs.home.cervant.net` | This wiki |
 | `https://zot.home.cervant.net` | zot registry and UI |
 | `https://grafana.home.cervant.net` | Grafana |
+| `https://prometheus.home.cervant.net/api/v1/query` | Prometheus instant queries, for Home Assistant |
 
 ## K3s install flags
 

@@ -34,6 +34,8 @@ The homelab is described declaratively in this repository and built in layers. E
 
 Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Nginx Proxy Manager, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`. `lxc-core` and `lxc-apps` are deployed from `docker/compose/` on every push to `main`, the same way ArgoCD deploys the cluster apps. See [LXC hosts](/reference/lxc-hosts/).
 
+Home Assistant runs on its own VM with Home Assistant OS, created outside OpenTofu, and shows the homelab status from Prometheus. See [Show the homelab status in Home Assistant](/how-to/use-home-assistant/).
+
 ## Why split OpenTofu and ArgoCD
 
 OpenTofu is good at creating things in order with explicit dependencies: Cilium has to run before anything can get an IP, and cert-manager has to run before the Gateway can get its certificate. ArgoCD is good at keeping many independent apps in sync with Git. The split puts the bootstrap order in OpenTofu and the day-to-day changes in ArgoCD.

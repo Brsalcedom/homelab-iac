@@ -91,7 +91,7 @@ The `infisical-server` app deploys Infisical, but its organization, project and 
 
    Environment variables are only read when a container starts. Without `auto-reload`, pods keep the old value until they restart.
 
-`netbird` (`kubernetes/applications/argocd/netbird/manifests`) is a complete example.
+`kube-prometheus-stack` is a complete example: `manifests/secrets.yaml` creates the Secret, and `values.yaml` reads it in Grafana.
 
 For image pull credentials, the operator can also create a `kubernetes.io/dockerconfigjson` Secret with `secretType`. See [Use the zot registry](/how-to/use-zot-registry/#pull-from-an-app).
 

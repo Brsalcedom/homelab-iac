@@ -13,6 +13,7 @@ homelab-iac/
 ├── docker/
 │   └── compose/                # Docker Compose stacks for LXC hosts (core, apps, auth)
 ├── docs/                       # This wiki (Starlight)
+├── home-assistant/             # Home Assistant sensors and dashboard card, copied by hand
 ├── kubernetes/
 │   └── applications/
 │       └── argocd/             # Apps managed by ArgoCD on Hyperion
@@ -40,14 +41,17 @@ Each directory under `kubernetes/applications/argocd/` holds one app: an `applic
 
 | App | Purpose |
 |-----|---------|
+| `alloy` | Ships pod logs and cluster events to Loki |
 | `argocd-image-updater` | Updates app images from their registries (argocd write-back) |
 | `argocd-sso` | `argocd-oidc` Secret with the Pocket ID clients for ArgoCD, from Infisical |
+| `blackbox-exporter` | HTTP and DNS uptime probes |
 | `cloudnative-pg` | PostgreSQL operator |
 | `homelab-docs` | This wiki, served internally |
 | `infisical` | Infisical secrets operator |
 | `infisical-server` | Self-hosted Infisical server, with its PostgreSQL cluster and Valkey |
+| `kube-prometheus-stack` | Prometheus and Grafana |
 | `kyverno` | Policy engine. The policies in `kyverno/policies/` are not deployed yet: the app only uses that directory for its Helm values. |
-| `netbird` | NetBird agent |
+| `loki` | Log storage |
 | `pocket-id` | OIDC identity provider |
 | `zot` | OCI container registry at `zot.home.cervant.net` |
 
@@ -58,7 +62,7 @@ Every `Application` carries these labels, so apps can be filtered in the ArgoCD 
 | Label | Values | Meaning |
 |-------|--------|---------|
 | `tier` | `controllers`, `platform`, `apps` | Operators and cluster-wide controllers, shared platform services, or end-user apps |
-| `domain` | `gitops`, `platform`, `security`, `networking`, `identity`, `docs` | Functional area |
+| `domain` | `gitops`, `platform`, `security`, `observability`, `identity`, `docs` | Functional area |
 | `source` | `helm`, `manifests`, `multi` | A Helm chart, a Kustomize directory, or several sources |
 | `exposure` | `none`, `internal` | Whether the app has an `HTTPRoute` on `*.home.cervant.net` |
 | `criticality` | `core`, `standard` | Whether other apps or daily use depend on it |

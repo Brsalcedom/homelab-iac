@@ -14,7 +14,7 @@ Monitoring runs on Hyperion, in the `monitoring` namespace, as four ArgoCD apps:
 | `alloy` | Alloy DaemonSet that ships pod logs and cluster events to Loki | `alloy/values.yaml` |
 | `blackbox-exporter` | HTTP and DNS probes | `blackbox-exporter/values.yaml` |
 
-Grafana is at `https://grafana.home.cervant.net`. Prometheus and Loki aren't exposed; query them from Grafana's **Explore**, or port-forward:
+Grafana is at `https://grafana.home.cervant.net`. Loki isn't exposed, and Prometheus only answers instant queries at `prometheus.home.cervant.net/api/v1/query`, for [Home Assistant](/how-to/use-home-assistant/). Query them from Grafana's **Explore**, or port-forward:
 
 ```bash
 kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090

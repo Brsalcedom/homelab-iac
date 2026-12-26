@@ -36,6 +36,7 @@ domains:
         - zot
         - pocket
         - grafana
+        - prometheus # Only GET /api/v1/query, for Home Assistant
 
   # Everything related to Cronos, the experimental cluster.
   lab.cervant.net:

@@ -44,7 +44,7 @@ kubectl get certificate -n cilium-gateway
 
 ## Set up Infisical
 
-Once ArgoCD syncs `infisical-server`, Infisical answers at `https://infisical.home.cervant.net` with no organization, project or identity yet. Set them up by hand, as described in [Use Infisical secrets in an app](/how-to/use-infisical-secrets/#set-up-infisical-once-per-cluster). Until then, apps that read secrets from Infisical, like `netbird`, don't start.
+Once ArgoCD syncs `infisical-server`, Infisical answers at `https://infisical.home.cervant.net` with no organization, project or identity yet. Set them up by hand, as described in [Use Infisical secrets in an app](/how-to/use-infisical-secrets/#set-up-infisical-once-per-cluster). Until then, apps that read secrets from Infisical, like `zot`, don't start.
 
 :::caution[Keep the Infisical keys in sync with Bitwarden]
 The bootstrap task overwrites `infisical-secrets` with the values from Bitwarden on every run. If `ENCRYPTION_KEY` in the cluster differs from Bitwarden, the next run replaces it and every secret stored in Infisical becomes unreadable.

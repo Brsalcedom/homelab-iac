@@ -47,7 +47,8 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 | Policy | Kyverno |
 | Databases | CloudNativePG |
 | Registry | Zot |
-| Remote access | NetBird, Cloudflare Tunnel |
+| Remote access | Cloudflare Tunnel |
+| Observability | Prometheus, Grafana, Loki, Alloy, blackbox_exporter; status card in Home Assistant |
 | Containers outside K8s | Docker Compose on LXC |
 | CI/CD | GitHub Actions (self-hosted runner), Renovate, release-please |
 | Security scanning | Trivy |
@@ -67,6 +68,7 @@ homelab-iac/
 ├── cloudflare/                 # OpenTofu for Cloudflare R2
 ├── docker/                     # Compose stacks for LXC hosts
 ├── docs/                       # Wiki (Starlight)
+├── home-assistant/             # Home Assistant sensors and dashboard card
 ├── kubernetes/applications/
 │   └── argocd/                 # Apps managed by ArgoCD on Hyperion
 ├── pihole/                     # Pi-hole local DNS records

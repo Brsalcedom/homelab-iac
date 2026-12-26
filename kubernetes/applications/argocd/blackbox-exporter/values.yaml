@@ -54,6 +54,8 @@ serviceMonitor:
       url: https://grafana.home.cervant.net/api/health
     - name: pihole
       url: https://pihole.home.cervant.net/admin/
+    - name: home-assistant
+      url: https://ha.home.cervant.net
     - name: proxmox
       url: https://192.168.10.131:8006
       module: http_2xx_insecure

@@ -1,0 +1,138 @@
+# Homelab status, read from Prometheus on Hyperion.
+# Copy to /config/packages/homelab.yaml in Home Assistant.
+# `target` is the name of the probe in blackbox-exporter/values.yaml.
+
+rest:
+  # One request returns every probe.
+  - resource: https://prometheus.home.cervant.net/api/v1/query
+    params:
+      query: probe_success
+    scan_interval: 60
+    timeout: 15
+    binary_sensor:
+      - name: Homelab ArgoCD
+        unique_id: homelab_probe_argocd
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'argocd') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'argocd') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Docs
+        unique_id: homelab_probe_docs
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'docs') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'docs') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Grafana
+        unique_id: homelab_probe_grafana
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'grafana') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'grafana') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Home Assistant
+        unique_id: homelab_probe_home_assistant
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'home-assistant') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'home-assistant') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Infisical
+        unique_id: homelab_probe_infisical
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'infisical') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'infisical') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Pi-hole
+        unique_id: homelab_probe_pihole
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Pi-hole DNS
+        unique_id: homelab_probe_pihole_dns
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole-dns') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pihole-dns') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Pocket ID
+        unique_id: homelab_probe_pocket_id
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pocket-id') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'pocket-id') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Proxmox
+        unique_id: homelab_probe_proxmox
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'proxmox') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'proxmox') | map(attribute='value.1') | first == '1' }}"
+      - name: Homelab Zot
+        unique_id: homelab_probe_zot
+        device_class: connectivity
+        availability: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'zot') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.target', 'eq', 'zot') | map(attribute='value.1') | first == '1' }}"
+
+  # Same queries as the Homelab Overview dashboard in Grafana, joined into one
+  # request. label_replace names each result so the sensors can pick theirs.
+  - resource: https://prometheus.home.cervant.net/api/v1/query
+    params:
+      query: >-
+        label_replace(100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))), "metric", "cpu", "", "")
+        or
+        label_replace(100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)), "metric", "memory", "", "")
+        or
+        label_replace(100 * (1 - sum(node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"}) / sum(node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"})), "metric", "disk", "", "")
+        or
+        label_replace(count(probe_success == 0) or vector(0), "metric", "services_down", "", "")
+        or
+        label_replace(sum(kube_pod_status_phase{phase=~"Pending|Failed|Unknown"}), "metric", "pods_not_running", "", "")
+        or
+        label_replace(count(argocd_app_info{health_status!="Healthy"}) or vector(0), "metric", "apps_unhealthy", "", "")
+        or
+        label_replace(count(argocd_app_info{sync_status!="Synced"}) or vector(0), "metric", "apps_out_of_sync", "", "")
+        or
+        label_replace((min(probe_ssl_earliest_cert_expiry) - time()) / 86400, "metric", "cert_days", "", "")
+    scan_interval: 60
+    timeout: 15
+    sensor:
+      - name: Homelab CPU
+        unique_id: homelab_cpu
+        icon: mdi:cpu-64-bit
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'cpu') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'cpu') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Memory
+        unique_id: homelab_memory
+        icon: mdi:memory
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'memory') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'memory') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Disk
+        unique_id: homelab_disk
+        icon: mdi:harddisk
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'disk') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'disk') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Services down
+        unique_id: homelab_services_down
+        icon: mdi:server-network-off
+        state_class: measurement
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'services_down') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'services_down') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Pods not running
+        unique_id: homelab_pods_not_running
+        icon: mdi:kubernetes
+        state_class: measurement
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'pods_not_running') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'pods_not_running') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Apps unhealthy
+        unique_id: homelab_apps_unhealthy
+        icon: mdi:heart-broken
+        state_class: measurement
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'apps_unhealthy') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'apps_unhealthy') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Apps out of sync
+        unique_id: homelab_apps_out_of_sync
+        icon: mdi:sync-alert
+        state_class: measurement
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'apps_out_of_sync') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'apps_out_of_sync') | map(attribute='value.1') | first | float | round(0) | int }}"
+      - name: Homelab Certificate expiry
+        unique_id: homelab_cert_days
+        icon: mdi:certificate
+        state_class: measurement
+        unit_of_measurement: "d"
+        availability: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'cert_days') | list | count > 0 }}"
+        value_template: "{{ value_json.data.result | selectattr('metric.metric', 'eq', 'cert_days') | map(attribute='value.1') | first | float | round(0) | int }}"

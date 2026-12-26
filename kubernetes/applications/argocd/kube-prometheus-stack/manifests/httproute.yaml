@@ -17,3 +17,27 @@ spec:
       backendRefs:
         - name: grafana
           port: 80
+---
+# Read-only instant queries for Home Assistant. Prometheus has no
+# authentication, so nothing but GET /api/v1/query is routed: no UI, targets,
+# config or range queries.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prometheus-query-route
+spec:
+  parentRefs:
+    - name: cilium-gateway
+      namespace: cilium-gateway
+      sectionName: "https"
+  hostnames:
+    - "prometheus.home.cervant.net"
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /api/v1/query
+          method: GET
+      backendRefs:
+        - name: kube-prometheus-stack-prometheus
+          port: 9090

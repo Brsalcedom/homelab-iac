@@ -26,7 +26,7 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
 
   dozzle:
-    image: amir20/dozzle:v11.6.4
+    image: amir20/dozzle:v11.6.7
     restart: unless-stopped
     # No published port: NPM proxies dozzle.home.cervant.net to http://dozzle:8080.
     environment:

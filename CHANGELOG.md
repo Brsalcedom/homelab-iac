@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.6.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.5.0...v7.6.0) (2026-12-26)
+
+
+### Features
+
+* add an android widget with the homelab status ([#237](https://github.com/Brsalcedom/homelab-iac/issues/237)) ([1a5129f](https://github.com/Brsalcedom/homelab-iac/commit/1a5129fc0405e49c06f191854c0b7138ab4e4f1e))
+* add homelab status to home assistant and remove netbird ([#235](https://github.com/Brsalcedom/homelab-iac/issues/235)) ([2be522f](https://github.com/Brsalcedom/homelab-iac/commit/2be522f0c8bd6f26c9666988b57ec472a419616b))
+* deploy home assistant from git ([#239](https://github.com/Brsalcedom/homelab-iac/issues/239)) ([c5bdfd4](https://github.com/Brsalcedom/homelab-iac/commit/c5bdfd4f3321f153ea6f477fb7b337e42138672c))
+* home assistant dashboard ([#236](https://github.com/Brsalcedom/homelab-iac/issues/236)) ([8346ed7](https://github.com/Brsalcedom/homelab-iac/commit/8346ed799d2db75c05858be07f678a6f57853d20))
+* pihole multi domain ([#233](https://github.com/Brsalcedom/homelab-iac/issues/233)) ([593d5e3](https://github.com/Brsalcedom/homelab-iac/commit/593d5e3f0a15b71c12ea2db1e4c24bcb76423b26))
+* replace nginx proxy manager with traefik ([#238](https://github.com/Brsalcedom/homelab-iac/issues/238)) ([ff492c9](https://github.com/Brsalcedom/homelab-iac/commit/ff492c9a383fa8b40ef6c4ffdc795ca1c1280e6e))
+
 ## [7.5.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.4.0...v7.5.0) (2026-12-20)
 
 

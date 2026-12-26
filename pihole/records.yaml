@@ -37,6 +37,7 @@ domains:
         - pocket
         - grafana
 
+  # Everything related to Cronos, the experimental cluster.
   lab.cervant.net:
     cnames:
       npm.home.cervant.net.: # Nginx Proxy Manager on lxc-core

@@ -17,6 +17,7 @@ Jobs that reach the LAN run on the [self-hosted runner](/how-to/setup-github-run
 | Bootstrap :: LXC auth | `lxc-auth-bootstrap.yaml` | Manual | self-hosted |
 | Deploy :: LXC core | `lxc-core.yaml` | Pull requests and push to `main` on `docker/compose/lxc-core/**`, manual | GitHub-hosted (**Validate**); self-hosted (**Deploy**) |
 | Deploy :: LXC apps | `lxc-apps.yaml` | Pull requests and push to `main` on `docker/compose/lxc-apps/**`, manual | GitHub-hosted (**Validate**); self-hosted (**Deploy**) |
+| Deploy :: Home Assistant | `home-assistant.yaml` | Pull requests and push to `main` on `home-assistant/**`, manual | GitHub-hosted (**Validate**); self-hosted (**Deploy**) |
 | Pi-hole :: DNS records | `pihole-dns-sync.yaml` | Pull requests and push to `main` on `pihole/**`, manual | GitHub-hosted (**Validate**); self-hosted (**Diff** / **Apply**) |
 | IaC :: Security Report | `iac-security-report.yml` | Pull requests on `terraform/**`, `cloudflare/**`, manual | GitHub-hosted |
 
@@ -27,6 +28,8 @@ The repository is public, so anyone signed in to GitHub can download the `tfplan
 `Pi-hole :: DNS records` validates `pihole/records.yaml`, then shows the diff against Pi-hole on pull requests and applies it on `main` (see [Manage internal DNS records](/how-to/manage-internal-dns/)). The self-hosted job is skipped for pull requests from forks.
 
 The `Deploy :: LXC` workflows call the reusable `lxc-compose-deploy.yaml`: **Validate** runs `docker compose config` on the stack, and **Deploy** (not on pull requests) installs Docker on the host if missing, syncs `docker/compose/lxc-<name>/` to `/opt/<name>/compose` and runs `docker compose up -d --remove-orphans`. On `lxc-core`, the **Traefik config** job runs first: it starts Traefik and checks that it loads every host in `traefik/dynamic/`. They also run when the reusable workflow or `.github/tasks/lxc-compose-deploy.yml` change.
+
+`Deploy :: Home Assistant` checks the files with Home Assistant's own image, then copies the ones that changed over the SSH of its add-on and restarts it if needed (see [Show the homelab status in Home Assistant](/how-to/use-home-assistant/)).
 
 `Tofu :: k8s hyperion` also runs the bootstrap task before planning. Changes to `.github/tasks/` or to `kubernetes/applications/` don't trigger it; run it by hand when the bootstrap secrets need to be applied again.
 

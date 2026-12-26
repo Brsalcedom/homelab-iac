@@ -1,0 +1,39 @@
+version: '3'
+
+# Copies packages/, dashboards/ and custom_templates/ from home-assistant/ to
+# the Home Assistant configuration, over the SSH of its Terminal & SSH add-on.
+#
+# Only files that changed are written. If the configuration check or the
+# restart fails, the previous files are put back, so a rerun tries again.
+# Files deleted from the repo stay in Home Assistant: delete them there too.
+
+vars:
+  HA_HOST: '{{env "HA_HOST"}}'
+  SSH_PORT: '{{env "SSH_PORT" | default "22"}}'
+  SSH_KEY_PATH: '{{env "SSH_KEY_PATH"}}'
+  SOURCE: '{{env "SOURCE" | default (printf "%s/../../home-assistant" .ROOT_DIR)}}'
+  SSH: >-
+    ssh {{if .SSH_KEY_PATH}}-i {{.SSH_KEY_PATH}} {{end}}-p {{.SSH_PORT}}
+    -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15
+    root@{{.HA_HOST}}
+
+tasks:
+  default:
+    desc: "Copy the changed files, check the configuration and restart if needed"
+    silent: true
+    requires:
+      vars: [HA_HOST]
+    cmds:
+      - |
+        if ! {{.SSH}} true; then
+          echo "[ERROR] Cannot reach {{.HA_HOST}} over SSH."
+          echo "[ERROR] Check that the Terminal & SSH add-on is running, with port 22 set and the deploy key in authorized_keys."
+          exit 1
+        fi
+      - |
+        tar -C "{{.SOURCE}}" -cf - packages dashboards custom_templates | {{.SSH}} '
+          rm -rf /tmp/homelab-iac && mkdir -p /tmp/homelab-iac/new /tmp/homelab-iac/old &&
+          tar -C /tmp/homelab-iac/new -xf -
+        '
+      # A login shell: the add-on sets the token that `ha` needs in the profile.
+      - '{{.SSH}} bash -l -s < "{{.TASKFILE_DIR}}/../scripts/home-assistant-apply.sh"'

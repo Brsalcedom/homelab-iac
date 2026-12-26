@@ -148,7 +148,7 @@ views:
               columns: 12
             tap_action:
               action: url
-              url_path: https://192.168.10.131:8006
+              url_path: https://prox-01.home.cervant.net:8006
       - type: grid
         column_span: 3
         cards:
@@ -229,6 +229,47 @@ views:
             heading: home-assistant
             heading_style: subtitle
             icon: mdi:home-assistant
+            badges:
+              - type: entity
+                entity: binary_sensor.home_assistant_status
+                show_state: true
+                color: green
+          - type: tile
+            entity: sensor.home_assistant_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            color: light-blue
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 70
+                    color: "#ffa600"
+                  - from: 90
+                    color: "#db4437"
+          - type: tile
+            entity: sensor.home_assistant_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            color: purple
+            grid_options:
+              columns: 6
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+                segments:
+                  - from: 0
+                    color: "#43a047"
+                  - from: 85
+                    color: "#ffa600"
+                  - from: 92
+                    color: "#db4437"
           - type: tile
             entity: binary_sensor.homelab_home_assistant
             name: Home Assistant

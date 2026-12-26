@@ -70,12 +70,15 @@ Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.ho
    | Field | Value |
    |-------|-------|
    | Authentication method | `PVE` |
-   | Host | `192.168.10.131` |
+   | Host | `prox-01.home.cervant.net` |
    | Port | `8006` |
-   | Username | `homeassistant` |
-   | Verify SSL certificate | Off |
+   | Username | `homeassistant`, without `@pve` |
+   | Verify SSL certificate | On |
    | API token | On |
-   | Token ID | `ha` |
+   | Token ID | `ha`, not `homeassistant@pve!ha` |
+   | Token secret | The token's value (a UUID) |
+
+   When it asks for names and areas, select **Skip and finish**: the dashboard uses the entity names that come from the original ones.
 
 8. Open the dashboard, select the pencil, then **⋮ → Raw configuration editor**. Replace everything with `home-assistant/dashboards/homelab.yaml` and save.
 

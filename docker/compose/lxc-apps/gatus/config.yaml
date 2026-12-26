@@ -21,9 +21,7 @@ endpoints:
   - <<: *defaults
     name: Proxmox
     group: prox-01
-    url: https://192.168.10.131:8006
-    client:
-      insecure: true # self-signed certificate
+    url: https://prox-01.home.cervant.net:8006
 
   - <<: *defaults
     name: Home Assistant

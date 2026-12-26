@@ -19,6 +19,7 @@ They don't depend on each other: if Hyperion is down, the LXC status still works
 |------|---------|
 | `home-assistant/packages/homelab.yaml` | `/config/packages/homelab.yaml`: the sensors |
 | `home-assistant/dashboards/homelab.yaml` | The raw configuration of a dashboard |
+| `home-assistant/widgets/homelab.j2` | A **Template** widget on an Android home screen |
 
 Nothing deploys these files: copy them again after changing them.
 
@@ -84,19 +85,29 @@ Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.ho
 
 The badges at the top only appear when something needs attention, such as an unhealthy app or the disk above 80%. Selecting a service opens it.
 
+## On the phone
+
+Android widgets can't show a dashboard, so the home screen gets a **Template** widget with a summary: what is down, how many machines and services are up, and the usage of `prox-01` and `hyperion-01`. For the detail, open the same dashboard in the app.
+
+1. Long-press the home screen and add the **Template** widget of Home Assistant.
+2. Paste `home-assistant/widgets/homelab.j2`, check the preview and save. Start with a text size of 14.
+3. Android updates widgets every 30 minutes. For live updates, turn on **notification access** for Home Assistant in the Android settings. It lets the app read your notifications and uses more battery. Without it, tap the widget to refresh it.
+
+Away from home the widget only updates if the phone can reach `ha.home.cervant.net`.
+
 ## Add a service
 
 1. Add the check:
    - **On Kubernetes:** a target in `blackbox-exporter/values.yaml`. See [Add an uptime probe](/how-to/use-monitoring/#add-an-uptime-probe).
    - **On an LXC container or a VM:** an endpoint in `docker/compose/lxc-apps/gatus/config.yaml`, with the machine as its `group`.
 2. In `packages/homelab.yaml`, copy a `binary_sensor` of the same source. Change its `name`, `unique_id`, and in both templates the `metric.target` (Prometheus) or the `key` (Gatus). The key is `<group>_<name>` in lowercase, with dashes for spaces: `lxc-core_nginx-proxy-manager`.
-3. In `dashboards/homelab.yaml`, copy a `tile` in the card of its machine, or in **Kubernetes → Services**, and change its entity, name, icon and URL.
+3. In `dashboards/homelab.yaml`, copy a `tile` in the card of its machine, or in **Kubernetes → Services**, and change its entity, name, icon and URL. Add it to its group too, under `services` in `widgets/homelab.j2`.
 
 In a Gatus condition, use `[STATUS] == 200` or `any(200, 204)`, not `[STATUS] < 300`: when the connection fails the status is `0`, so the endpoint would show as up.
 
 ## Add a machine
 
-The Proxmox VE integration finds new machines on its own. Copy an LXC card in `dashboards/homelab.yaml` and replace the machine's name in its entities, with underscores for dashes: `lxc-auth` is `binary_sensor.lxc_auth_status`, `sensor.lxc_auth_cpu_usage` and `sensor.lxc_auth_memory_usage_percentage`.
+The Proxmox VE integration finds new machines on its own. Copy an LXC card in `dashboards/homelab.yaml` and replace the machine's name in its entities, with underscores for dashes: `lxc-auth` is `binary_sensor.lxc_auth_status`, `sensor.lxc_auth_cpu_usage` and `sensor.lxc_auth_memory_usage_percentage`. Add it to `machines` in `widgets/homelab.j2` too.
 
 ## Troubleshooting
 

@@ -1,0 +1,76 @@
+{#- Homelab status for the Template widget of the Home Assistant app on Android.
+    Entities are listed by name instead of looping over states.binary_sensor,
+    which Home Assistant would only re-render once a minute. -#}
+{%- set machines = [
+  ('VMs', ['hyperion_01', 'home_assistant', 'hermes_agent']),
+  ('LXC', ['lxc_core', 'lxc_apps', 'lxc_auth', 'pihole_01', 'github_runner_01', 'aldagin_playground'])
+] -%}
+{%- set services = [
+  ('Host', ['proxmox']),
+  ('VMs', ['home_assistant']),
+  ('LXC', ['nginx_proxy_manager', 'npm_certificate', 'portainer', 'dozzle', 'bentopdf', 'littlelink', 'authentik', 'pi_hole', 'pi_hole_dns']),
+  ('K8s', ['argocd', 'docs', 'grafana', 'infisical', 'pocket_id', 'zot'])
+] -%}
+{%- set green, amber, red, grey, track = '#66bb6a', '#ffa726', '#ef5350', '#9e9e9e', '#616161' -%}
+{%- set ns = namespace(down=[], unknown=0) -%}
+{%- set out = namespace(machines=[], services=[]) -%}
+{%- for kind, groups, prefix, suffix in [('machines', machines, 'binary_sensor.', '_status'), ('services', services, 'binary_sensor.homelab_', '')] -%}
+  {%- for name, items in groups -%}
+    {%- set g = namespace(up=0, down=0) -%}
+    {%- for i in items -%}
+      {%- set state = states(prefix ~ i ~ suffix) -%}
+      {%- if state == 'on' -%}
+        {%- set g.up = g.up + 1 -%}
+      {%- elif state == 'off' -%}
+        {%- set g.down = g.down + 1 -%}
+        {%- set label = i | replace('_', '-') if kind == 'machines' else 'Proxmox' if i == 'proxmox' else i | replace('_', ' ') | title -%}
+        {%- set ns.down = ns.down + [label] -%}
+      {%- else -%}
+        {%- set ns.unknown = ns.unknown + 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set color = red if g.down else green if g.up == items | count else amber -%}
+    {%- set text = '<font color="' ~ color ~ '">●</font> ' ~ name ~ ' <b>' ~ g.up ~ '/' ~ items | count ~ '</b>' -%}
+    {%- if kind == 'machines' -%}{%- set out.machines = out.machines + [text] -%}
+    {%- else -%}{%- set out.services = out.services + [text] -%}{%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{#- Labels and values are monospaced and padded, and the bar is one character in
+    two colors: every line has the same width, so they line up when centered. -#}
+{%- macro bar(label, entity, warn, crit) -%}
+  {%- set v = states(entity) | float(-1) -%}
+  {%- set filled = [[(v / 100 * 12) | round | int, 1] | max, 12] | min if v >= 0 else 0 -%}
+  {%- set color = red if v >= crit else amber if v >= warn else green -%}
+  {%- set value = v | round | int ~ '%' if v >= 0 else '–' -%}
+  <tt><font color="{{ grey }}">{{ label }}{{ '&nbsp;' * (5 - label | length) }}</font></tt>
+  {{- '' -}}
+  <font color="{{ color }}">{{ '▬' * filled }}</font><font color="{{ track }}">{{ '▬' * (12 - filled) }}</font>
+  {{- '' -}}
+  <tt><b>{{ '&nbsp;' * (5 - value | length) }}{{ value }}</b></tt><br>
+{%- endmacro -%}
+{%- macro machine(name, entity) -%}
+  {%- set since = states(entity) | as_datetime(none) -%}
+  <b>{{ name }}</b><small><font color="{{ grey }}">
+  {%- if since -%}{%- set t = now() - since -%}&nbsp; up {{ t.days ~ 'd ' if t.days }}{{ t.seconds // 3600 }}h{%- endif -%}
+  </font></small><br>
+{%- endmacro -%}
+{#- A single <p>: Android leaves a blank line after each one. -#}
+<p style="text-align: center"><big><big><b>
+{%- if ns.down -%}<font color="{{ red }}">{{ ns.down | count }} down</font>
+{%- elif ns.unknown -%}<font color="{{ amber }}">{{ ns.unknown }} without data</font>
+{%- else -%}<font color="{{ green }}">All systems up</font>
+{%- endif -%}
+</b></big></big><br>
+{%- if ns.down -%}<font color="{{ grey }}">{{ ns.down | join(', ') }}</font><br>{%- endif -%}<br>
+{{- '' -}}
+<small><font color="{{ grey }}">Machines</font> &nbsp;{{ out.machines | join(' &nbsp;') }}<br>
+{{- '' -}}
+<font color="{{ grey }}">Services</font> &nbsp;{{ out.services | join(' &nbsp;') }}</small><br><br>
+{{- machine('prox-01', 'sensor.prox_01_uptime') -}}
+{{- bar('CPU', 'sensor.prox_01_cpu_usage', 70, 90) -}}
+{{- bar('RAM', 'sensor.prox_01_memory_usage_percentage', 85, 92) -}}<br>
+{{- machine('hyperion-01', 'sensor.hyperion_01_uptime') -}}
+{{- bar('CPU', 'sensor.homelab_cpu', 70, 90) -}}
+{{- bar('RAM', 'sensor.homelab_memory', 85, 92) -}}
+{{- bar('Disk', 'sensor.homelab_disk', 75, 85) -}}
+</p>

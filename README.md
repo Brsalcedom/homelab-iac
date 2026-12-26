@@ -68,7 +68,7 @@ homelab-iac/
 ├── cloudflare/                 # OpenTofu for Cloudflare R2
 ├── docker/                     # Compose stacks for LXC hosts
 ├── docs/                       # Wiki (Starlight)
-├── home-assistant/             # Home Assistant sensors and dashboard
+├── home-assistant/             # Home Assistant sensors, dashboard and widget
 ├── kubernetes/applications/
 │   └── argocd/                 # Apps managed by ArgoCD on Hyperion
 ├── pihole/                     # Pi-hole local DNS records

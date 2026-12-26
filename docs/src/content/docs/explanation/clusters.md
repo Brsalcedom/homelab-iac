@@ -68,6 +68,8 @@ Cronos is planned. It uses the alternative for each area, so both approaches can
 | Storage | Longhorn |
 | Observability | Prometheus, Grafana, Loki (via FluxCD) |
 
+Everything related to Cronos lives under `lab.cervant.net`, apart from Hyperion's `home.cervant.net`. Pi-hole answers for the whole domain from `pihole/records.yaml` (see [Manage internal DNS records](/how-to/manage-internal-dns/)).
+
 ## Roadmap
 
 - Deploy Rook + Ceph on Hyperion.

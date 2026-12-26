@@ -18,7 +18,7 @@
 - Objetivo: mantener los registros DNS locales de Pi-hole declarados en `pihole/records.yaml`.
 - Que hace:
 	- valida el archivo (nombres, IPs, destinos de CNAME y ciclos).
-	- genera los arrays `dns.hosts` y `dns.cnameRecords`.
+	- genera los arrays `dns.hosts` y `dns.cnameRecords`, y un `local=/<dominio>/` por dominio en `misc.dnsmasq_lines`.
 	- compara contra Pi-hole por SSH (`diff`) y los reemplaza completos (`apply`).
 - Resultado esperado: Pi-hole contiene exactamente los registros del archivo; lo creado a mano en la UI se elimina.
 

@@ -55,6 +55,8 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 
 See [Clusters](https://docs.cervant.net/explanation/clusters/) for the full Hyperion stack and what is planned for Cronos.
 
+Internal domains: `*.home.cervant.net` for Hyperion and the LXC services, `*.lab.cervant.net` for everything related to Cronos. Pi-hole answers for both from [`pihole/records.yaml`](./pihole/records.yaml).
+
 ---
 
 ## 📂 Structure

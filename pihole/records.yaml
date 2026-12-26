@@ -1,33 +1,44 @@
 # Local DNS records for Pi-hole (pihole-01), applied by .github/tasks/pihole-dns-sync.yml.
 # Both lists replace dns.hosts and dns.cnameRecords as a whole: records created
 # by hand in the Pi-hole UI are removed on the next apply.
+#
+# Each domain is answered only by Pi-hole (local=/<domain>/ in
+# misc.dnsmasq_lines): names not listed under it get NXDOMAIN and are never
+# forwarded to Cloudflare, even if they exist in the public zone.
+#
+# Names and CNAME targets are relative to the domain of their section. A name
+# ending in a dot is absolute and is used as is, for a target in another domain.
+domains:
+  home.cervant.net:
+    # A records: name -> IPv4
+    hosts:
+      prox-01: 192.168.10.131
+      hyperion-01: 192.168.10.201
+      lxc-core: 192.168.10.120
+      lxc-apps: 192.168.10.121
 
-# Answered only by Pi-hole (local=/<domain>/ in misc.dnsmasq_lines): names not
-# listed below get NXDOMAIN and are never forwarded to Cloudflare.
-domain: home.cervant.net
+    # CNAME records, grouped by target: target -> [aliases]
+    cnames:
+      lxc-core:
+        - npm
+      npm: # Nginx Proxy Manager on lxc-core
+        - pihole
+        - pdf
+        - nas
+        - dozzle
+        - portainer
+        - links
+        - ha
+      hyperion-01: # Cilium Gateway
+        - argocd
+        - docs
+        - infisical
+        - zot
+        - pocket
+        - grafana
 
-# A records: name -> IPv4
-hosts:
-  prox-01: 192.168.10.131
-  hyperion-01: 192.168.10.201
-  lxc-core: 192.168.10.120
-  lxc-apps: 192.168.10.121
-
-# CNAME records, grouped by target: target -> [aliases]
-cnames:
-  lxc-core:
-    - npm
-  npm: # Nginx Proxy Manager on lxc-core
-    - pihole
-    - pdf
-    - nas
-    - dozzle
-    - portainer
-    - links
-  hyperion-01: # Cilium Gateway
-    - argocd
-    - docs
-    - infisical
-    - zot
-    - pocket
-    - grafana
+  # Everything related to Cronos, the experimental cluster.
+  lab.cervant.net:
+    cnames:
+      npm.home.cervant.net.: # Nginx Proxy Manager on lxc-core
+        - git

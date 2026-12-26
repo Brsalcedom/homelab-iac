@@ -47,6 +47,7 @@ OpenTofu is good at creating things in order with explicit dependencies: Cilium 
 | `192.168.10.120` | `lxc-core`: Nginx Proxy Manager for everything outside Kubernetes |
 | `192.168.10.150` | Pi-hole (internal DNS) |
 | `*.home.cervant.net` | Internal services: Kubernetes apps through the Cilium Gateway on `hyperion-01`, the rest through Nginx Proxy Manager |
+| `*.lab.cervant.net` | Everything related to Cronos, the experimental cluster |
 
 ## CI
 

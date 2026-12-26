@@ -49,7 +49,7 @@ Put a service on `lxc-core` only if other services depend on it. Self-hosted app
 
 ## Publish it on `*.home.cervant.net`
 
-1. Add the name under `cnames.npm` in `pihole/records.yaml` (see [Manage internal DNS records](/how-to/manage-internal-dns/)).
+1. Add the name under `cnames.npm` in the `home.cervant.net` section of `pihole/records.yaml` (see [Manage internal DNS records](/how-to/manage-internal-dns/)).
 2. In Nginx Proxy Manager, add a proxy host:
 
    | Field | Service on `lxc-core` | Service on `lxc-apps` |

@@ -89,7 +89,7 @@ The `http` listener of the gateway already redirects all `*.home.cervant.net` tr
 
 ## 4. Add the DNS record
 
-Add the app's name under `cnames.hyperion-01` in `pihole/records.yaml`. There is no wildcard record, so the hostname doesn't resolve without it. See [Manage internal DNS records](/how-to/manage-internal-dns/).
+Add the app's name under `cnames.hyperion-01` in the `home.cervant.net` section of `pihole/records.yaml`. There is no wildcard record, so the hostname doesn't resolve without it. See [Manage internal DNS records](/how-to/manage-internal-dns/).
 
 ## 5. Merge to main
 

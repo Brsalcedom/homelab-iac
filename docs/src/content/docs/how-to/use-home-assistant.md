@@ -17,11 +17,13 @@ They don't depend on each other: if Hyperion is down, the LXC status still works
 
 | File | Goes to |
 |------|---------|
-| `home-assistant/packages/homelab.yaml` | `/config/packages/homelab.yaml`: the sensors |
-| `home-assistant/dashboards/homelab.yaml` | The raw configuration of a dashboard |
-| `home-assistant/widgets/homelab.j2` | A **Template** widget on an Android home screen |
+| `home-assistant/packages/homelab.yaml` | `/config/packages/`: the sensors, and the entry of the dashboard in the sidebar |
+| `home-assistant/dashboards/homelab.yaml` | `/config/dashboards/`: the dashboard |
+| `home-assistant/custom_templates/homelab.jinja` | `/config/custom_templates/`: the widget for Android |
 
-Nothing deploys these files: copy them again after changing them.
+A push to `main` that changes them runs `Deploy :: Home Assistant`, which copies them over SSH. It checks the configuration and restarts Home Assistant, unless only the dashboard changed. If the check or the restart fails, it puts the previous files back. On pull requests it only validates them, with Home Assistant's own check.
+
+Only these files come from Git. Everything set up in the UI, such as integrations, users and other dashboards, stays in Home Assistant. The dashboard can't be edited in the UI, and changes made by hand to these files are overwritten the next time the workflow deploys. A file deleted from the repository has to be deleted in Home Assistant too.
 
 ## Access to Prometheus
 
@@ -41,24 +43,20 @@ Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.ho
    nslookup prometheus.home.cervant.net   # 192.168.10.201
    ```
 
-2. Install the **File editor** add-on (called an app in recent versions) in Home Assistant.
-3. In `/config/configuration.yaml` (`/homeassistant/configuration.yaml` in File editor), load the packages directory. If `homeassistant:` already exists, add only `packages` to it:
+2. Let the deploy in. In the configuration of the **Terminal & SSH** add-on (called an app in recent versions):
+   - **Authorized keys:** the public key of the key that deploys to the LXC hosts. It is in `/root/.ssh/authorized_keys` on any of them.
+   - **Network:** set the SSH port to `22`. It is off by default.
+
+   Leave the password empty, so only the key works, and restart the add-on.
+3. In `/config/configuration.yaml`, load the packages directory. If `homeassistant:` already exists, add only `packages` to it:
 
    ```yaml
    homeassistant:
      packages: !include_dir_named packages
    ```
 
-4. Copy `home-assistant/packages/homelab.yaml` to `/config/packages/homelab.yaml`.
-5. Check the configuration and restart:
-
-   ```bash
-   ha core check
-   ha core restart
-   ```
-
-6. In **Settings → Dashboards**, add a dashboard from scratch. The default **Overview** can't be replaced this way.
-7. Connect Proxmox. As root on `prox-01`, create a read-only user and a token, and copy the token's value:
+4. Run the `Deploy :: Home Assistant` workflow by hand. It restarts Home Assistant, and **Homelab** appears in the sidebar.
+5. Connect Proxmox. As root on `prox-01`, create a read-only user and a token, and copy the token's value:
 
    ```bash
    pveum user add homeassistant@pve
@@ -81,8 +79,6 @@ Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.ho
 
    When it asks for names and areas, select **Skip and finish**: the dashboard uses the entity names that come from the original ones.
 
-8. Open the dashboard, select the pencil, then **⋮ → Raw configuration editor**. Replace everything with `home-assistant/dashboards/homelab.yaml` and save.
-
 The badges at the top only appear when something needs attention, such as an unhealthy app or the disk above 80%. Selecting a service opens it.
 
 ## On the phone
@@ -90,7 +86,14 @@ The badges at the top only appear when something needs attention, such as an unh
 Android widgets can't show a dashboard, so the home screen gets a **Template** widget with a summary: what is down, how many machines and services are up, and the usage of `prox-01` and `hyperion-01`. For the detail, open the same dashboard in the app.
 
 1. Long-press the home screen and add the **Template** widget of Home Assistant.
-2. Paste `home-assistant/widgets/homelab.j2`, check the preview and save. Start with a text size of 14.
+2. Paste this, check the preview and save. Start with a text size of 14.
+
+   ```jinja
+   {% from 'homelab.jinja' import widget %}
+   {{ widget() }}
+   ```
+
+   The widget itself is in `custom_templates/homelab.jinja`, so changing it doesn't need the phone.
 3. Android updates widgets every 30 minutes. For live updates, turn on **notification access** for Home Assistant in the Android settings. It lets the app read your notifications and uses more battery. Without it, tap the widget to refresh it.
 
 Away from home the widget only updates if the phone can reach `ha.home.cervant.net`.
@@ -101,13 +104,13 @@ Away from home the widget only updates if the phone can reach `ha.home.cervant.n
    - **On Kubernetes:** a target in `blackbox-exporter/values.yaml`. See [Add an uptime probe](/how-to/use-monitoring/#add-an-uptime-probe).
    - **On an LXC container or a VM:** an endpoint in `docker/compose/lxc-apps/gatus/config.yaml`, with the machine as its `group`.
 2. In `packages/homelab.yaml`, copy a `binary_sensor` of the same source. Change its `name`, `unique_id`, and in both templates the `metric.target` (Prometheus) or the `key` (Gatus). The key is `<group>_<name>` in lowercase, with dashes for spaces: `lxc-core_traefik-certificate`.
-3. In `dashboards/homelab.yaml`, copy a `tile` in the card of its machine, or in **Kubernetes → Services**, and change its entity, name, icon and URL. Add it to its group too, under `services` in `widgets/homelab.j2`.
+3. In `dashboards/homelab.yaml`, copy a `tile` in the card of its machine, or in **Kubernetes → Services**, and change its entity, name, icon and URL. Add it to its group too, under `services` in `custom_templates/homelab.jinja`.
 
 In a Gatus condition, use `[STATUS] == 200` or `any(200, 204)`, not `[STATUS] < 300`: when the connection fails the status is `0`, so the endpoint would show as up.
 
 ## Add a machine
 
-The Proxmox VE integration finds new machines on its own. Copy an LXC card in `dashboards/homelab.yaml` and replace the machine's name in its entities, with underscores for dashes: `lxc-auth` is `binary_sensor.lxc_auth_status`, `sensor.lxc_auth_cpu_usage` and `sensor.lxc_auth_memory_usage_percentage`. Add it to `machines` in `widgets/homelab.j2` too.
+The Proxmox VE integration finds new machines on its own. Copy an LXC card in `dashboards/homelab.yaml` and replace the machine's name in its entities, with underscores for dashes: `lxc-auth` is `binary_sensor.lxc_auth_status`, `sensor.lxc_auth_cpu_usage` and `sensor.lxc_auth_memory_usage_percentage`. Add it to `machines` in `custom_templates/homelab.jinja` too.
 
 ## Troubleshooting
 
@@ -119,6 +122,7 @@ The sensors are only created after the first successful query, and Home Assistan
 
 | Symptom | Cause |
 |---------|-------|
+| The deploy fails with `Cannot reach 192.168.10.100 over SSH` | The **Terminal & SSH** add-on isn't running, or its port or authorized key isn't set. See step 2 |
 | `Entity not found` on every sensor, and `DNS server returned answer with no data` in the logs | Home Assistant isn't using Pi-hole, so Cloudflare answers for the internal name. Set the DNS server as in step 1 and restart |
 | `Entity not found` on every sensor, with no `rest` errors in the logs | The package isn't loaded: check `packages` in `configuration.yaml` and the path of `homelab.yaml` |
 | The Kubernetes sensors are `unavailable` | Home Assistant can't reach Prometheus. Check that Hyperion is up |

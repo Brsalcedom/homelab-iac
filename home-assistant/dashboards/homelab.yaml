@@ -1,7 +1,5 @@
-# Homelab dashboard. In Home Assistant, open the dashboard, edit it, and paste
-# this in the raw configuration editor (three dots menu). It replaces the whole
-# dashboard. The homelab_* entities come from
-# packages/homelab.yaml; <machine>_status, _cpu_usage and _memory_usage_percentage
+# Homelab dashboard, registered in packages/homelab.yaml. The homelab_* entities
+# come from that file; <machine>_status, _cpu_usage and _memory_usage_percentage
 # from the Proxmox VE integration.
 views:
   - title: Homelab

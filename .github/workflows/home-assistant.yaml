@@ -1,0 +1,76 @@
+name: "Deploy :: Home Assistant"
+
+on:
+  pull_request:
+    paths: &paths
+      - "home-assistant/**"
+      - ".github/scripts/home-assistant-*"
+      - ".github/tasks/home-assistant-deploy.yml"
+      - ".github/workflows/home-assistant.yaml"
+  push:
+    branches: ["main"]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-assistant-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: "🧪 Validate"
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/home-assistant/home-assistant:2026.12.3
+    steps:
+      - name: 🧾 Checkout
+        uses: actions/checkout@v7
+
+      - name: ✅ Check the configuration, dashboards and templates
+        run: bash .github/scripts/home-assistant-validate.sh home-assistant
+
+  deploy:
+    name: "🚀 Deploy"
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    container:
+      image: brsalcedom/homelab-ci:2.5.0
+    env:
+      HA_HOST: 192.168.10.100
+      SSH_KEY_PATH: /root/.ssh/ha_key
+    steps:
+      - name: 🧾 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🔐 Get secrets from Bitwarden
+        uses: bitwarden/sm-action@v3.0.1
+        with:
+          access_token: ${{ secrets.BW_TOKEN }}
+          base_url: https://vault.bitwarden.com
+          secrets: |
+            f5a47b3b-df1e-4b6b-9d46-b4120005336a > LXC_SSH_PRIVATE_KEY
+
+      - name: 🔑 Write SSH key
+        run: |
+          if [ -z "${LXC_SSH_PRIVATE_KEY:-}" ]; then
+            echo "[ERROR] Missing Bitwarden secret LXC_SSH_PRIVATE_KEY"
+            exit 1
+          fi
+          mkdir -p /root/.ssh
+          printf '%s' "$LXC_SSH_PRIVATE_KEY" > "$SSH_KEY_PATH"
+          chmod 600 "$SSH_KEY_PATH"
+
+      - name: ⚙️ Deploy
+        run: task --silent --taskfile "$GITHUB_WORKSPACE/.github/tasks/home-assistant-deploy.yml"
+
+      # The container runs as root, so what it writes under _work ends up owned
+      # by root and the runner can't clean it up on the next job.
+      - name: 🧹 Clean up and hand _work back to the runner user
+        if: always()
+        run: |
+          rm -f "$SSH_KEY_PATH"
+          chown -R 1000:1000 /__w

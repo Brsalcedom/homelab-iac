@@ -64,7 +64,7 @@ The deploy workflow reads them from Bitwarden Secrets Manager and writes them to
 | `TUNNEL_TOKEN` | cloudflared | `lxc-core.yaml` |
 | `CF_DNS_API_TOKEN` | Traefik, for the certificates. Same Bitwarden secret as `CLOUDFLARE_API_TOKEN` in [Hyperion](/reference/environment-variables/#hyperion) | `lxc-core.yaml` |
 | `PORTAINER_AGENT_SECRET` | Portainer (`lxc-core`) and Portainer agent (`lxc-apps`) | `lxc-core.yaml`, `lxc-apps.yaml` |
-| `LXC_SSH_PRIVATE_KEY` | The deploy job, to reach the host over SSH | `lxc-compose-deploy.yaml` |
+| `LXC_SSH_PRIVATE_KEY` | The deploy job, to reach the host over SSH. Also deploys to Home Assistant | `lxc-compose-deploy.yaml`, `home-assistant.yaml` |
 
 ## Files on the host
 

@@ -1,6 +1,12 @@
 {#- Homelab status for the Template widget of the Home Assistant app on Android.
+    The widget only has these two lines, so changes here reach it on their own:
+
+      {% from 'homelab.jinja' import widget %}
+      {{ widget() }}
+
     Entities are listed by name instead of looping over states.binary_sensor,
     which Home Assistant would only re-render once a minute. -#}
+{%- macro widget() -%}
 {%- set machines = [
   ('VMs', ['hyperion_01', 'home_assistant', 'hermes_agent']),
   ('LXC', ['lxc_core', 'lxc_apps', 'lxc_auth', 'pihole_01', 'github_runner_01', 'aldagin_playground'])
@@ -74,3 +80,4 @@
 {{- bar('RAM', 'sensor.homelab_memory', 85, 92) -}}
 {{- bar('Disk', 'sensor.homelab_disk', 75, 85) -}}
 </p>
+{%- endmacro -%}

@@ -1,7 +1,15 @@
 # Homelab status: Kubernetes from Prometheus on Hyperion, everything else from
 # Gatus on lxc-apps. CPU, memory and status of each machine come from the
 # Proxmox VE integration, which is set up in the Home Assistant UI.
-# Copy to /config/packages/homelab.yaml in Home Assistant.
+# Deployed to /config/packages/ by .github/workflows/home-assistant.yaml.
+
+lovelace:
+  dashboards:
+    homelab-status: # its URL; it must have a dash
+      mode: yaml
+      title: Homelab
+      icon: mdi:server
+      filename: dashboards/homelab.yaml
 
 rest:
   # Apps on Kubernetes. One request returns every probe; `target` is its name in

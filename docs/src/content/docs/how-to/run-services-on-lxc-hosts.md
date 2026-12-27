@@ -173,7 +173,7 @@ docker compose start <service>
 | A run stays **Queued** with no jobs while the runner is idle | GitHub didn't start it. Dispatch the workflow again; the stuck run can be ignored |
 | `502 Bad Gateway` from Traefik | The service points at `<host ip>:<port>` for a port that isn't published. On `lxc-core`, use the Compose service name |
 | `404 page not found` from Traefik | No router has that name. Check it in the dashboard |
-| Home Assistant answers `400 Bad Request` | The proxy's IP isn't in `trusted_proxies`, in its `configuration.yaml` |
+| Home Assistant answers `400 Bad Request` | It doesn't trust Traefik. Set it in **Settings → System → Network**, see [step 6 of its setup](/how-to/use-home-assistant/#set-up) |
 | Traefik serves `TRAEFIK DEFAULT CERT` | It couldn't get the certificate. Look for `ACME` in its log: usually the Cloudflare token |
 | Portainer: *"timed out for security purposes"* | `docker restart core-portainer-1`, then create the admin within 5 minutes |
 | Dozzle shows a host in red | Its agent isn't running or port `7007` isn't reachable from `lxc-core` |

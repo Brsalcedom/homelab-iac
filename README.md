@@ -41,7 +41,8 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 | Kubernetes | K3s on Rocky Linux (Hyperion cluster) |
 | Networking | Cilium (CNI, kube-proxy replacement, Gateway API) |
 | GitOps | ArgoCD + ArgoCD Image Updater |
-| Certificates and DNS | cert-manager with Cloudflare DNS-01, Pi-hole for local records |
+| Reverse proxy | Cilium Gateway for Kubernetes, Traefik for everything else |
+| Certificates and DNS | Let's Encrypt with Cloudflare DNS-01 (cert-manager on Kubernetes, Traefik outside it), Pi-hole for local records |
 | Secrets | Infisical (self-hosted) + operator, bootstrapped from Bitwarden Secrets Manager |
 | Identity | Pocket ID (OIDC SSO) |
 | Policy | Kyverno |
@@ -49,7 +50,7 @@ This repository defines my homelab infrastructure declaratively with OpenTofu/Te
 | Registry | Zot |
 | Remote access | Cloudflare Tunnel |
 | Observability | Prometheus, Grafana, Loki, Alloy, blackbox_exporter; Gatus for LXC and VMs; status dashboard in Home Assistant |
-| Containers outside K8s | Docker Compose on LXC |
+| Containers outside K8s | Docker Compose on LXC, deployed from Git by GitHub Actions |
 | CI/CD | GitHub Actions (self-hosted runner), Renovate, release-please |
 | Security scanning | Trivy |
 | Docs | Starlight |

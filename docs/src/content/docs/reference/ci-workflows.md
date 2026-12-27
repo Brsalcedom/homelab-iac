@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-Jobs that reach the LAN run on the [self-hosted runner](/how-to/setup-github-runner/): the OpenTofu and bootstrap jobs inside the `brsalcedom/homelab-ci` image, and the jobs that push to zot directly on the runner's Docker. Everything else runs on GitHub-hosted runners.
+Jobs that reach the LAN run on the [self-hosted runner](/how-to/setup-github-runner/): the OpenTofu, bootstrap and deploy jobs inside the `brsalcedom/homelab-ci` image, and the jobs that push to zot directly on the runner's Docker. Everything else runs on GitHub-hosted runners.
 
 ## Infrastructure
 

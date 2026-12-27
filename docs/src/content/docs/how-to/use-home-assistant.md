@@ -78,6 +78,7 @@ Gatus serves its page and API on `http://192.168.10.121:8081`, and at `status.ho
    | Token secret | The token's value (a UUID) |
 
    When it asks for names and areas, select **Skip and finish**: the dashboard uses the entity names that come from the original ones.
+6. Let Traefik in. In **Settings → System → Network → HTTP server**, turn on **Trust X-Forwarded-For** and add `192.168.10.120` (`lxc-core`) to **Trusted proxies**. Saving restarts Home Assistant: confirm the new settings within 5 minutes, or it goes back to the previous ones. Until then, `ha.home.cervant.net` answers `400 Bad Request`, so do this at `http://192.168.10.100`.
 
 The badges at the top only appear when something needs attention, such as an unhealthy app or the disk above 80%. Selecting a service opens it.
 

@@ -19,7 +19,7 @@ locals {
       tags        = ["github-runner"]
     },
     "lxc-core" = {
-      description = "Core services: NPM, cloudflared, Dozzle, Portainer | IP: 192.168.10.120"
+      description = "Core services: Traefik, cloudflared, Dozzle, Portainer | IP: 192.168.10.120"
       ip          = "192.168.10.120"
       id          = 120
       tags        = ["docker", "core", "proxy"]

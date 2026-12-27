@@ -29,3 +29,12 @@
 	- reemplaza `<RUNTIME_PATH>/compose` con `docker/compose/lxc-<name>/` y escribe el `.env` si se le pasa.
 	- ejecuta `docker compose pull` y `docker compose up -d --remove-orphans`.
 - Resultado esperado: el host corre exactamente los servicios de su `compose.yaml`; lo que se borra del archivo se detiene.
+
+5. `home-assistant-deploy.yml`
+- Objetivo: desplegar en Home Assistant los sensores, el dashboard y el widget de `home-assistant/`.
+- Que hace:
+	- copia `packages/`, `dashboards/` y `custom_templates/` por el SSH del add-on Terminal & SSH.
+	- escribe solo los archivos que cambiaron, con `.github/scripts/home-assistant-apply.sh`.
+	- valida la configuracion y reinicia Home Assistant, salvo que solo cambien dashboards.
+	- si la validacion o el reinicio fallan, restaura los archivos anteriores.
+- Resultado esperado: Home Assistant usa los archivos del repo; lo que se borra del repo hay que borrarlo tambien en Home Assistant.

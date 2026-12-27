@@ -9,7 +9,7 @@ sidebar:
 
 What runs where, with ports and domains: [LXC hosts](/reference/lxc-hosts/).
 
-Put a service on `lxc-core` only if other services depend on it. Self-hosted apps go to `lxc-apps` until they move to Kubernetes.
+Put a service on `lxc-core` only if other services depend on it. Self-hosted apps go to `lxc-apps`, either until they move to Kubernetes or for good, if they have to work when Hyperion is down, like [Mattermost](/how-to/use-mattermost/).
 
 ## Add a service
 

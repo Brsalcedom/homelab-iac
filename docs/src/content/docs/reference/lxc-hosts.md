@@ -17,7 +17,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | `pihole-01` | `192.168.10.150` | 150 | Pi-hole, installed natively without Docker | Records only: `Pi-hole :: DNS records` |
 | `github-runner-01` | `192.168.10.111` | 111 | GitHub Actions self-hosted runner | Manual, see [Set up the GitHub self-hosted runner](/how-to/setup-github-runner/) |
 
-`lxc-core` holds what everything else depends on and should stay small. `lxc-apps` holds self-hosted apps until they move to Kubernetes, and Mattermost, which stays there so the chat works when Hyperion is down.
+`lxc-core` holds what everything else depends on and should stay small. `lxc-apps` holds self-hosted apps until they move to Kubernetes, and Mattermost, which stays there so the chat works when Hyperion is down. It has 3 GiB of memory instead of the default 2, to leave room for Mattermost.
 
 ## Services
 

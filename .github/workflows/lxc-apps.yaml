@@ -32,5 +32,6 @@ jobs:
       runtime_path: /opt/apps
       env_secrets: |
         4b68714a-728a-453d-9ae9-b52601464832 > PORTAINER_AGENT_SECRET
+        1b419d51-2d60-4350-9cd3-b52d00f74b7e > MATTERMOST_DB_PASSWORD
     secrets:
       BW_TOKEN: ${{ secrets.BW_TOKEN }}

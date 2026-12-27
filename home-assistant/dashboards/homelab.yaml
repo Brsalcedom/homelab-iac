@@ -482,6 +482,16 @@ views:
             tap_action:
               action: url
               url_path: https://links.home.cervant.net
+          - type: tile
+            entity: binary_sensor.homelab_mattermost
+            name: Mattermost
+            icon: mdi:chat
+            color: green
+            grid_options:
+              columns: 6
+            tap_action:
+              action: url
+              url_path: https://mattermost.home.cervant.net
       - type: grid
         background: true
         cards:

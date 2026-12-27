@@ -12,12 +12,12 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | Host | IP | ID | Runs | Deployed by |
 |------|----|----|------|-------------|
 | `lxc-core` | `192.168.10.120` | 120 | Traefik, cloudflared, Dozzle, Portainer | `Deploy :: LXC core`, on push to `main` |
-| `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Gatus, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
+| `lxc-apps` | `192.168.10.121` | 121 | LittleLink, BentoPDF, Gatus, Mattermost, Dozzle agent, Portainer agent | `Deploy :: LXC apps`, on push to `main` |
 | `lxc-auth` | `192.168.10.170` | 170 | Authentik | `Bootstrap :: LXC auth`, manual |
 | `pihole-01` | `192.168.10.150` | 150 | Pi-hole, installed natively without Docker | Records only: `Pi-hole :: DNS records` |
 | `github-runner-01` | `192.168.10.111` | 111 | GitHub Actions self-hosted runner | Manual, see [Set up the GitHub self-hosted runner](/how-to/setup-github-runner/) |
 
-`lxc-core` holds what everything else depends on and should stay small. `lxc-apps` holds self-hosted apps until they move to Kubernetes.
+`lxc-core` holds what everything else depends on and should stay small. `lxc-apps` holds self-hosted apps until they move to Kubernetes, and Mattermost, which stays there so the chat works when Hyperion is down.
 
 ## Services
 
@@ -30,6 +30,7 @@ Services that don't run on Kubernetes run as Docker Compose stacks on LXC contai
 | LittleLink | `lxc-apps` | `8190` | `links.home.cervant.net` → `http://192.168.10.121:8190`; public at `links.cervant.net` through the Cloudflare tunnel |
 | BentoPDF | `lxc-apps` | `8080` | `pdf.home.cervant.net` → `http://192.168.10.121:8080` |
 | Gatus | `lxc-apps` | `8081` | `status.home.cervant.net` → `http://192.168.10.121:8081`; Home Assistant reads it by IP |
+| [Mattermost](/how-to/use-mattermost/) | `lxc-apps` | `8065` | `mattermost.home.cervant.net` → `http://192.168.10.121:8065` |
 | Dozzle agent | `lxc-apps` | `7007` | Dozzle on `lxc-core` |
 | Portainer agent | `lxc-apps` | `9001` | Portainer on `lxc-core` |
 | Authentik | `lxc-auth` | `9000`, `9443` | |
@@ -54,6 +55,8 @@ Compose prefixes volume names with the project name (`name:` in `compose.yaml`).
 | `core_dozzle_data` | Dozzle settings | No |
 | `apps_dozzle_agent_data` | Dozzle agent state | No |
 | `apps_gatus_data` | Gatus check history | No |
+| `apps_mattermost_db` | Mattermost messages, users and settings | Yes |
+| `apps_mattermost_data` | Files uploaded to Mattermost | Yes |
 
 ## Secrets
 
@@ -64,6 +67,7 @@ The deploy workflow reads them from Bitwarden Secrets Manager and writes them to
 | `TUNNEL_TOKEN` | cloudflared | `lxc-core.yaml` |
 | `CF_DNS_API_TOKEN` | Traefik, for the certificates. Same Bitwarden secret as `CLOUDFLARE_API_TOKEN` in [Hyperion](/reference/environment-variables/#hyperion) | `lxc-core.yaml` |
 | `PORTAINER_AGENT_SECRET` | Portainer (`lxc-core`) and Portainer agent (`lxc-apps`) | `lxc-core.yaml`, `lxc-apps.yaml` |
+| `MATTERMOST_DB_PASSWORD` | Mattermost and its PostgreSQL | `lxc-apps.yaml` |
 | `LXC_SSH_PRIVATE_KEY` | The deploy job, to reach the host over SSH. Also deploys to Home Assistant | `lxc-compose-deploy.yaml`, `home-assistant.yaml` |
 
 ## Files on the host

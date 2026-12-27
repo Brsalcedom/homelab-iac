@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.7.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.6.0...v7.7.0) (2026-12-27)
+
+
+### Features
+
+* deploy mattermost on lxc-apps ([#241](https://github.com/Brsalcedom/homelab-iac/issues/241)) ([7b617dc](https://github.com/Brsalcedom/homelab-iac/commit/7b617dce1c47bee614051aaaac45bd6de0250a50))
+
 ## [7.6.0](https://github.com/Brsalcedom/homelab-iac/compare/v7.5.0...v7.6.0) (2026-12-27)
 
 

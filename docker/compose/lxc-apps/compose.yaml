@@ -67,6 +67,65 @@ services:
       - ./gatus:/config:ro
       - gatus_data:/data
 
+  mattermost:
+    # Team chat. Stays outside Kubernetes on purpose, so it works when Hyperion
+    # is down. ESR, supported until 2027-05-15; renovate.json keeps it on 11.7.x.
+    image: mattermost/mattermost-team-edition:11.7.17
+    restart: unless-stopped
+    depends_on:
+      mattermost-db:
+        condition: service_healthy
+    ports:
+      - "8065:8065" # mattermost.home.cervant.net (Traefik)
+    networks:
+      - mattermost
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    # Settings defined here are read-only in the System Console. Everything else
+    # is changed there and saved in PostgreSQL, because of MM_CONFIG.
+    environment:
+      MM_CONFIG: &mattermost-dsn postgres://mattermost:${MATTERMOST_DB_PASSWORD:?MATTERMOST_DB_PASSWORD is required}@mattermost-db:5432/mattermost?sslmode=disable&connect_timeout=10
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: *mattermost-dsn
+      MM_SQLSETTINGS_MAXOPENCONNS: "20" # below max_connections of mattermost-db
+      MM_SQLSETTINGS_MAXIDLECONNS: "5"
+      MM_SERVICESETTINGS_SITEURL: https://mattermost.home.cervant.net
+      # Each plugin (Playbooks, Calls, Boards...) is a separate process. Webhooks,
+      # slash commands and bots work without them.
+      MM_PLUGINSETTINGS_ENABLE: "false"
+      MM_LOGSETTINGS_ENABLEFILE: "false" # container log only, read in Dozzle
+      MM_LOGSETTINGS_ENABLEDIAGNOSTICS: "false"
+      # Push goes through Mattermost's public test proxy: don't send message text.
+      MM_EMAILSETTINGS_PUSHNOTIFICATIONCONTENTS: generic
+      GOMEMLIMIT: 600MiB # soft limit for the Go runtime, below mem_limit
+    volumes:
+      - mattermost_data:/mattermost/data
+
+  mattermost-db:
+    # A new major needs a dump and restore, so Renovate only updates 18.x.
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=50"]
+    networks:
+      - mattermost
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    environment:
+      POSTGRES_DB: mattermost
+      POSTGRES_USER: mattermost
+      # Only read when the volume is empty.
+      POSTGRES_PASSWORD: ${MATTERMOST_DB_PASSWORD:?MATTERMOST_DB_PASSWORD is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mattermost -d mattermost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mattermost_db:/var/lib/postgresql # since 18, not /var/lib/postgresql/data
+
   dozzle-agent:
     image: amir20/dozzle:v11.6.4
     restart: unless-stopped
@@ -95,6 +154,12 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /var/lib/docker/volumes:/var/lib/docker/volumes
 
+networks:
+  # Keeps the database away from the other apps.
+  mattermost:
+
 volumes:
   dozzle_agent_data:
   gatus_data:
+  mattermost_data:
+  mattermost_db:

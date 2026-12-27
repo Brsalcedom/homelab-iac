@@ -28,6 +28,7 @@ domains:
         - dozzle
         - portainer
         - links
+        - mattermost
         - ha
         - status
       hyperion-01: # Cilium Gateway

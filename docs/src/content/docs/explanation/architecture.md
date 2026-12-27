@@ -32,7 +32,7 @@ The homelab is described declaratively in this repository and built in layers. E
 
 **Apps.** ArgoCD takes over from there. The root app-of-apps watches `kubernetes/applications/argocd`, so adding an app is a pull request.
 
-Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Traefik, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes) and `lxc-auth`. `lxc-core` and `lxc-apps` are deployed from `docker/compose/` on every push to `main`, the same way ArgoCD deploys the cluster apps. See [LXC hosts](/reference/lxc-hosts/).
+Some services still run outside Kubernetes, as Docker Compose on LXC hosts: `lxc-core` (Traefik, cloudflared, Dozzle, Portainer), `lxc-apps` (apps not yet on Kubernetes, and Mattermost, which stays outside so the chat works when Hyperion is down) and `lxc-auth`. `lxc-core` and `lxc-apps` are deployed from `docker/compose/` on every push to `main`, the same way ArgoCD deploys the cluster apps. See [LXC hosts](/reference/lxc-hosts/).
 
 Home Assistant runs on its own VM with Home Assistant OS, created outside OpenTofu, and shows the homelab status. Its sensors, dashboard and widget are deployed from `home-assistant/` on every push to `main`; its integrations and users are set up in its UI. Kubernetes is monitored by Prometheus on Hyperion and everything else by Gatus on `lxc-apps`, so one keeps working when the other is down. See [Show the homelab status in Home Assistant](/how-to/use-home-assistant/).
 

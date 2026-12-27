@@ -101,6 +101,11 @@ rest:
         device_class: connectivity
         availability: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_littlelink') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
         value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_littlelink') | map(attribute='results.0.success') | select('defined') | first }}"
+      - name: Homelab Mattermost
+        unique_id: homelab_probe_mattermost
+        device_class: connectivity
+        availability: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_mattermost') | map(attribute='results.0.success') | select('defined') | list | count > 0 }}"
+        value_template: "{{ value_json | selectattr('key', 'eq', 'lxc-apps_mattermost') | map(attribute='results.0.success') | select('defined') | first }}"
       - name: Homelab Authentik
         unique_id: homelab_probe_authentik
         device_class: connectivity

@@ -63,6 +63,10 @@ endpoints:
     name: LittleLink
     group: lxc-apps
     url: https://links.home.cervant.net
+  - <<: *defaults
+    name: Mattermost
+    group: lxc-apps
+    url: https://mattermost.home.cervant.net/api/v4/system/ping
 
   - name: Authentik
     group: lxc-auth

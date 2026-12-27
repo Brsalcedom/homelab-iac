@@ -28,6 +28,7 @@ locals {
       description = "Self-hosted apps until they move to Kubernetes | IP: 192.168.10.121"
       ip          = "192.168.10.121"
       id          = 121
+      memory      = 3072
       tags        = ["docker", "apps"]
     },
     "pihole-01" = {

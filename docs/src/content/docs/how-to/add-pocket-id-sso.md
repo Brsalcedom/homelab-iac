@@ -5,7 +5,7 @@ sidebar:
   order: 12
 ---
 
-Every app with a login on `*.home.cervant.net` uses [Pocket ID](https://pocket.home.cervant.net) as its identity provider. zot and ArgoCD follow the same pattern:
+Apps on Hyperion that support OpenID Connect use [Pocket ID](https://pocket.home.cervant.net) as their identity provider. zot and ArgoCD follow the same pattern:
 
 - **A group `<app>_admins`** in Pocket ID. The app reads it from the `groups` claim and gives its members admin access. The claim carries the group's **name**, not its friendly name, so the app's config must use that exact string, with underscores.
 - **An OIDC client per app**, with the app's callback URL and the group as allowed group. Its credentials live in Infisical, and an `InfisicalSecret` syncs them into the app's namespace.

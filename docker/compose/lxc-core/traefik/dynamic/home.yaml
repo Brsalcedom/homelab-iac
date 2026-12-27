@@ -16,6 +16,9 @@ http:
     links:
       rule: Host(`links.home.cervant.net`)
       service: links
+    mattermost:
+      rule: Host(`mattermost.home.cervant.net`)
+      service: mattermost
     pdf:
       rule: Host(`pdf.home.cervant.net`)
       service: pdf
@@ -42,6 +45,10 @@ http:
       loadBalancer:
         servers:
           - url: http://192.168.10.121:8190
+    mattermost: # lxc-apps
+      loadBalancer:
+        servers:
+          - url: http://192.168.10.121:8065
     pdf: # lxc-apps
       loadBalancer:
         servers:
